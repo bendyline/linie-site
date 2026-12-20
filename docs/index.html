@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Documentation · Linie</title>
+    <meta name="description" content="How to use Linie, how it works inside, and the decisions behind it.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Documentation · Linie">
+    <meta property="og:description" content="How to use Linie, how it works inside, and the decisions behind it.">
+    <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="guide/" data-nav="guide">Guide</a>
+          <a href="design/" data-nav="design">Design</a>
+          <a href="decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Documentation">
+<ul><li><a href="guide/">Guide</a></li><li><a href="design/">Design</a></li><li><a href="decisions/">Decisions</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="documentation">Documentation</h1>
+<p class="doc-lead">Everything here comes from the <a href="https://github.com/bendyline/linie">Linie repository</a>, and is published again when it
+changes.</p>
+<div class="doc-sections">
+<a class="doc-section" href="guide/">
+<strong>Guide</strong>
+<span>How to use Linie, and how far to trust its answers.</span>
+<span class="doc-count">20 articles</span>
+</a>
+<a class="doc-section" href="design/">
+<strong>Design</strong>
+<span>How Linie works inside: the security model, the pipelines, the roadmap.</span>
+<span class="doc-count">13 documents</span>
+</a>
+<a class="doc-section" href="decisions/">
+<strong>Decisions</strong>
+<span>Choices that would be costly to reverse, with the alternatives that lost.</span>
+<span class="doc-count">13 records</span>
+</a>
+</div>
+</article>
+
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="./">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

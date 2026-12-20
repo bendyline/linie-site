@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>The security reference · Linie</title>
+    <meta name="description" content="Linie comes with about 1,900 articles on weaknesses in software and how to prevent them:">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="The security reference · Linie">
+    <meta property="og:description" content="Linie comes with about 1,900 articles on weaknesses in software and how to prevent them:">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="./" aria-current="page">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="the-security-reference">The security reference</h1>
+<p>Linie comes with about 1,900 articles on weaknesses in software and how to prevent them: MITRE's CWE, the OWASP cheat sheets
+and Top 10 for LLM applications, the OpenSSF guides, and the help of GitHub's CodeQL. People browse and search them in the
+app, and a finding that names a CWE leads to its article. <a href="../../decisions/0008-help-and-security-reference-as-catalogs/">0008</a>
+says why it works this way.</p>
+<h2 id="where-it-comes-from">Where it comes from</h2>
+<p>The <a href="https://github.com/bendyline/knowledge">knowledge repository</a> builds it from the sources, as the catalog
+<code>bendyline/security-reference</code>. Its <code>docs/computer-security.md</code> has the commands. Every article keeps its license and
+credit, and the app shows them below it.</p>
+<h2 id="packing-it-in">Packing it in</h2>
+<p><code>pnpm build</code> and <code>pnpm app</code> unpack the catalog into the app and check every file in it against its hash. They take, in
+this order:</p>
+<ol><li><p>the file that <code>LINIE_SECURITY_REFERENCE</code> names,</p></li><li><p>the newest one that was built in a knowledge checkout next to this one,</p></li><li><p>none. The build says so, and the app works without: the links and the page are not there.</p></li></ol>
+<p>CI has neither, so it tests with a small catalog of its own.</p>
+<p><strong>Before the first installer:</strong> publish the catalog, then make the build download one fixed version and compare its hash. A
+release must not depend on what happens to be on the computer that builds it.</p>
+<h2 id="updating-it">Updating it</h2>
+<p>A newer reference is a second copy in <code>catalogs/security/&lt;version&gt;</code> in Linie's <a href="../architecture/#data-on-disk">data folder</a>.
+Linie opens the newest copy that works. It deletes a download that is older than what came with the app.</p>
+<p>When the user asks for an update, Linie:</p>
+<ol><li><p>reads the list of releases of the knowledge repository from <code>api.github.com</code>,</p></li><li><p>shows the version and its size, and waits for the user to choose it,</p></li><li><p>downloads the file from <code>github.com</code>, which keeps it at <code>release-assets.githubusercontent.com</code>,</p></li><li><p>checks the signature with a key that is built into Linie, and that the file is the catalog and version it should be,</p></li><li><p>unpacks it into a folder of its own, comparing every file with the hash that was signed,</p></li><li><p>opens it once, and only then gives the folder its name.</p></li></ol>
+<p>So neither GitHub nor anyone on the way can put something else in its place. An older version is never offered.</p>
+<h2 id="the-key">The key</h2>
+<p><strong>There is no key yet, so the app does not offer updates.</strong> Whoever holds the private key decides what every copy of Linie
+accepts, so it has to be made and kept by a person, offline.</p>
+<ol><li><p>Make a pair of keys on a computer you trust. Keep the private one out of every repository and every CI:</p><pre class="squisq-code-block"><code class="language-sh">openssl genpkey -algorithm ed25519 -out linie-catalogs.pem
+openssl pkey -in linie-catalogs.pem -pubout -out linie-catalogs.pub</code></pre></li><li><p>Build the catalog with <code>--sign-key linie-catalogs.pem</code>, and publish it.</p></li><li><p>Add the public key to <code>CATALOG_KEYS</code> in <code>packages/engine/src/catalog/update.ts</code>. <code>knowledgeKeyId</code> in
+<code>@bendyline/gezel-knowledge</code> gives its id.</p></li><li><p>Add the update to what the help says about the network, in <code>packages/desktop/help/content/trust/access.md</code>.</p></li></ol>
+<p>To replace a key, ship a Linie that knows both, sign with the new one, and remove the old one in a later release.</p>
+<h2 id="antivirus-software">Antivirus software</h2>
+<p>Security articles quote exploits, and antivirus software looks at content. Scan a new version before packing it in. On
+Windows, this only reports:</p>
+<pre class="squisq-code-block"><code class="language-powershell">&amp; "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File &lt;folder&gt;</code></pre>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/security-reference.md"><code>docs/security-reference.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#where-it-comes-from">Where it comes from</a></li><li><a href="#packing-it-in">Packing it in</a></li><li><a href="#updating-it">Updating it</a></li><li><a href="#the-key">The key</a></li><li><a href="#antivirus-software">Antivirus software</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

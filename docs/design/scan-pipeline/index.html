@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Scan pipeline · Linie</title>
+    <meta name="description" content="AI review is slow.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Scan pipeline · Linie">
+    <meta property="og:description" content="AI review is slow.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="./" aria-current="page">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="scan-pipeline">Scan pipeline</h1>
+<p>AI review is slow. In one published test a local model needed up to 90 minutes for a project of about 150 files
+(<a href="https://srlabs.de/blog/beyond-fable">SRLabs, 2026</a>). So Linie does cheap work first, uses it to decide where expensive
+work pays off, and makes every step resumable.</p>
+<h2 id="tiers">Tiers</h2>
+<table><thead><tr><th>Tier</th><th>Work</th><th>Typical time</th><th>Runs in</th></tr></thead><tbody><tr><td>0 Inventory</td><td>Walk, hash, compare, classify</td><td>Seconds</td><td>Worker threads</td></tr><tr><td>1 Hotspots</td><td>Built-in checks, dependency list, ranking</td><td>Seconds to minutes</td><td>Worker threads</td></tr><tr><td>2 Static analysis (not built yet)</td><td>External scanners with pinned rules</td><td>Minutes</td><td>Sandboxed processes</td></tr><tr><td>3 File review</td><td>AI report on each file, most important first</td><td>Hours to days</td><td>Gezel host</td></tr><tr><td>4 Whole project</td><td>Overview, threats and investigations, when you ask for them</td><td>Minutes</td><td>Gezel host</td></tr></tbody></table>
+<h2 id="profiles">Profiles</h2>
+<table><thead><tr><th>Profile</th><th>Built-in checks</th><th>A model reads</th></tr></thead><tbody><tr><td><code>light</code></td><td>Every file</td><td>Nothing. This is what runs when a file changes.</td></tr><tr><td><code>core</code></td><td>Every file</td><td>The 40 most important files</td></tr><tr><td><code>project</code></td><td>Every file</td><td>Every file worth reading, for as long as it takes</td></tr><tr><td><code>full</code></td><td>Every file, also of the packages that the project <a href="../npm/#as-a-part-of-a-project">depends on</a></td><td>The same for the project, then for the packages</td></tr></tbody></table>
+<p>In the app, <strong>Scan</strong> offers the same four, and starts with the one that was chosen last for the project. <code>light</code> is called
+<strong>Checks only</strong> there. On the command line, <code>--dependencies</code> adds the packages to any of the others. A scan with packages first runs the built-in checks on everything,
+because they say the most for the time they take. Only then does a model read the project, and after it the packages. Without a
+network, the project is still reviewed.</p>
+<p><code>linie assess</code> does tier 4. It is separate, because it works best after one of the last two.</p>
+<h2 id="built-in-checks">Built-in checks</h2>
+<p>Written in TypeScript, with nothing to install. They see one file at a time and run on worker threads. A file that
+keeps a check busy for 30 seconds is stopped and reported as not checked, so a crafted file cannot stall a scan.</p>
+<p>They look for:</p>
+<ul><li><p>risky code patterns and high-entropy strings</p></li><li><p>secrets</p></li><li><p>hidden or misleading Unicode</p></li><li><p>text that tries to instruct an AI reviewer</p></li><li><p>files that would switch scanners off, such as <code>.semgrepignore</code></p></li><li><p>files that run code by themselves: install scripts, git settings and hooks, editor tasks, AI tool hooks, <code>.pth</code> files</p></li><li><p>npm manifests and lockfiles that point somewhere unexpected</p></li><li><p>GitHub workflows that give strangers access</p></li></ul>
+<p>The rules live in <code>packages/engine/src/analyzers</code>. When one changes, <code>version.test.ts</code> asks for a new version number, so
+old results are never mistaken for new ones. Try a change on several real projects before keeping it: a rule that is
+usually wrong teaches people to ignore the rest.</p>
+<h2 id="priority">Priority</h2>
+<p>A model reads the files that matter most first. A file's score goes up if:</p>
+<ul><li><p>it changed since the last snapshot</p></li><li><p>the built-in checks found something in it</p></li><li><p>it uses sensitive abilities, such as network, processes, credentials or sign-in</p></li><li><p>its name suggests that outside data enters there, such as <code>routes</code> or <code>upload</code></p></li></ul>
+<p>It goes down for tests, third-party code and built files, and for length, because long files take more time. In a package, built
+files count in full: they are what runs. The weights in
+<code>packages/engine/src/ai/priority.ts</code> are a first guess. Distance from an entry point, followed through imports, would be a
+good next signal.</p>
+<h2 id="running-in-the-background">Running in the background</h2>
+<ul><li><p>The desktop app checks a folder when its files change, and npm packages and websites once a day, unless you turn
+that off.</p></li><li><p>It can also have a model review files on its own: never (the default), at night, or whenever there are files left. It never
+does so on battery. The packages that projects depend on come last, when no project has files left, and only if someone had
+Linie check them.</p></li><li><p>A scan can be stopped at any time and continues where it was.</p></li><li><p>Hashing and built-in checks use a pool of worker threads. A model reads up to three files at once.</p></li><li><p>Scans should give way to the user's own AI work. Gezel has no way to ask for that yet; see
+<a href="../gezel-workstream/">G-4</a>.</p></li></ul>
+<h2 id="findings">Findings</h2>
+<p>A finding has a stable fingerprint, the file's hash, a location, severity, confidence, a CWE category, quoted evidence,
+and a record of exactly what produced it. It also says what part the file plays: source, test, third-party or generated.
+Reports show the project's own source first and count the rest, because odd code is common in tests and built files, and
+malware can hide there too.</p>
+<p>The fingerprint comes from the path, the rule and the quoted code, not the line number. It survives edits elsewhere in the
+file.</p>
+<p>Findings belong to file content, so comparing two snapshots shows which are new, which remain and which are gone. A
+user's decision about a finding, with a note, is stored separately and survives rescans.</p>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/scan-pipeline.md"><code>docs/scan-pipeline.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#tiers">Tiers</a></li><li><a href="#profiles">Profiles</a></li><li><a href="#built-in-checks">Built-in checks</a></li><li><a href="#priority">Priority</a></li><li><a href="#running-in-the-background">Running in the background</a></li><li><a href="#findings">Findings</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Liniebench · Linie</title>
+    <meta name="description" content="Liniebench measures how well models review code for security, and which way of asking them works best.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Liniebench · Linie">
+    <meta property="og:description" content="Liniebench measures how well models review code for security, and which way of asking them works best.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="./" aria-current="page">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="liniebench">Liniebench</h1>
+<p>Liniebench measures how well models review code for security, and which way of asking them works best. It runs the same code
+as the app. <a href="../../decisions/0009-liniebench/">0009</a> says why it is built this way.</p>
+<pre class="squisq-code-block"><code class="language-sh">pnpm liniebench check                                                   # are all cases in order?
+pnpm liniebench local --models llama-cpp:qwen3.5-4b-q4 --tags quick     # one model, the short run
+pnpm liniebench local --models &lt;id&gt; --arms product,first-look --label second-look</code></pre>
+<p><code>local</code> is for daily work. It uses models that Linie has, or one behind <code>--endpoint</code>. The result is in
+<code>packages/bench/runs/&lt;label&gt;/summary.md</code>, with one file for each case next to it that says what the model reported. Answers
+are kept, so running a label again asks only what is new and scores the rest again. Use a new label after a model or its
+engine changes.</p>
+<p>With several <code>--models</code>, the summary ends with the models next to each other, their speed, and each two of them case by case. To
+compare speed, run one case at a time.</p>
+<p><code>--parallel 3</code> runs three cases at once. That is much faster on a computer with room for it, but the minutes then include
+waiting, so compare them only within one run.</p>
+<h2 id="cases">Cases</h2>
+<table><thead><tr><th>Task</th><th>Family</th><th>Weight</th><th>What counts</th></tr></thead><tbody><tr><td><code>file-pairs</code></td><td>Files</td><td>35%</td><td>Find the flaw in a file, and leave the fixed version of it alone</td></tr><tr><td><code>flow-pairs</code></td><td>Flows</td><td>35%</td><td>The same, for a flaw that shows only when files are read together</td></tr><tr><td><code>file-decoys</code></td><td>Quiet</td><td>—</td><td>Report nothing in a file that looks risky and is not</td></tr></tbody></table>
+<p>The rest of the weight waits for two families that do not exist yet: describing an architecture (20%) and writing reports
+(10%). Until then the score is the mean of the families that ran.</p>
+<p><strong>A pair</strong> scores 1 when the flaw is reported within three lines of a place in the key, and the same claim is not made
+about the fixed version. Each false alarm elsewhere costs a quarter, and one that is in both versions counts once. A
+reviewer that reports nothing scores 0, and so does one that reports every line. Tests check both for every case.</p>
+<p><strong>A flaw from a real project</strong> is judged differently, because the fixed version of real code can hold other flaws. A case
+scores 1 when a claim about the changed code, with a fitting name, is made before the fix and not after it. <em>Chance</em> is the
+share of cases where it is the other way round. A score means something only as far as it is above that, so when two arms are
+compared, a case that went the wrong way counts against its arm. Otherwise an arm that just claims more would win. Read claims
+about fixed versions with care: some are real flaws that nobody has reported, and belong with the project, not in a public
+place.</p>
+<p><em>Seen</em> counts flaws that a first look raised, also when the second look set them aside. <em>Found</em> counts those that were kept, and
+<em>Named</em> those that also got a fitting name. A claim that is found and not named may be about something else on the same line.</p>
+<p><strong>Quiet on safe files</strong> stands beside the score. Inside it, a model that says nothing would gain.</p>
+<p>A case whose host failed is left out. An answer that Linie could not use scores 0, and so does one that Gezel stopped because the
+model kept repeating itself.</p>
+<h2 id="adding-a-case">Adding a case</h2>
+<p>Each case is a folder in <code>packages/bench/fixtures/&lt;set&gt;/&lt;task&gt;/&lt;name&gt;</code>:</p>
+<ul><li><p><code>key.json</code>: what the case is about, and for each flaw the places that count, the same places in the fixed version, and the
+names it may be given. A place is a path and a quotation that fits one line.</p></li><li><p><code>files/</code>: what both versions share.</p></li><li><p><code>flawed/</code> and <code>fixed/</code>: what differs. A decoy has neither.</p></li></ul>
+<p>Models see only the files. Make the fixed version as close to the flawed one as it can be, and still right. If a careful
+person would report something in it, the case is wrong. Run <code>pnpm liniebench check</code> when done.</p>
+<p>Then have a frontier model review the case, and read what it reports in the fixed version. When this was done for the first
+time, all of its "false alarms" were flaws that nobody had meant to put there.</p>
+<p>A folder with only <code>same.json</code> is another case in the middle of more code, from <code>fixtures/shared</code>. It shows whether a strategy
+still works when most of a project has nothing to do with the flaw.</p>
+<table><thead><tr><th>Set</th><th>For</th></tr></thead><tbody><tr><td><code>dev</code></td><td>Trying prompts and strategies: 24 files, 16 projects and 8 decoys. Never for official scores, because the prompts were tuned on it.</td></tr><tr><td><code>test</code></td><td>Official scores: 19 files, 10 projects and 10 decoys so far, in nine languages and GitHub workflows. Do not tune on it.</td></tr><tr><td><code>holdout</code></td><td>Published scores: 8 files, 4 projects and 3 decoys, private, in <code>linie-internal/liniebench</code>. Use it with <code>--set &lt;folder&gt;</code>.</td></tr><tr><td><code>real-dev</code>, <code>real</code></td><td>Published flaws of open-source packages, before and after the fix. Private too, 28 each. Tune on the first, and confirm on the second.</td></tr></tbody></table>
+<p><strong>The fixtures contain working flaws.</strong> Never run them or install their packages.</p>
+<h2 id="strategies-and-arms">Strategies and arms</h2>
+<p>A strategy (<code>packages/engine/src/ai/strategy.ts</code>) holds every choice about how to question a model. Stored answers carry its
+version, so two strategies never mix. An arm is a named strategy to compare, listed in <code>packages/bench/src/arms.ts</code>.</p>
+<table><thead><tr><th>Arm</th><th>Differs from <code>product</code> in</th></tr></thead><tbody><tr><td><code>files-only</code></td><td>Stops after reviewing each file</td></tr><tr><td><code>no-notes</code></td><td>The same, without <a href="../ai-pipeline/#looking-again-with-the-files-around">a second look with the files around</a></td></tr><tr><td><code>threats-directly</code></td><td>Lists threats without describing the project first</td></tr><tr><td><code>overview-only</code></td><td>Leaves out data flows and access control</td></tr><tr><td><code>first-look</code></td><td>Believes a concern without a second look</td></tr><tr><td><code>library</code></td><td>Explains that the arguments of a library's functions can come from an attacker</td></tr><tr><td><code>depends</code></td><td>Keeps a weakness that only a careless caller makes harmful, with low confidence</td></tr><tr><td><code>library-depends</code></td><td>Both</td></tr><tr><td><code>name-last</code></td><td>Asks for the category of a problem after its description, not before</td></tr><tr><td><code>candidate</code></td><td>All three of these</td></tr><tr><td><code>withdraw</code></td><td>Asks at the end of each concern whether it still holds, so that a model can take it back</td></tr><tr><td><code>withdraw-only</code></td><td>The same, and no second look</td></tr><tr><td><code>library-withdraw</code></td><td><code>library</code> and <code>withdraw</code></td></tr><tr><td><code>short-second-look</code></td><td>Gives the second look a third of the room to answer</td></tr><tr><td><code>passes</code></td><td>Asks one question for each family of flaws, instead of one about everything</td></tr><tr><td><code>reference</code></td><td>Shows the second look what the <a href="../security-reference/">security reference</a> says about the kind of flaw</td></tr><tr><td><code>reference-first</code></td><td>Shows the first look short advice on the functions that a file uses</td></tr><tr><td><code>reference-both</code></td><td>Both</td></tr><tr><td><code>bundles</code></td><td>Reviews files together with those they import, and lists no threats</td></tr><tr><td><code>bundles-and-threats</code></td><td>Does both, without describing the project first</td></tr><tr><td><code>explained</code></td><td>Says in each question what the fields of the answer are for. Engines do not show a local model the schema of an answer</td></tr><tr><td><code>explained-first</code></td><td>The same, but not where a claim is judged</td></tr><tr><td><code>larger-parts</code></td><td>Shows twice as much code in one question</td></tr><tr><td><code>links</code></td><td>Says which files import each other, and shows the neighbors of a threat's files</td></tr><tr><td><code>contracts</code></td><td>Notes what each file relies on others to have checked, and what it passes on unchecked</td></tr><tr><td><code>assumptions</code></td><td>Both, and checks what each file relies on against the files that call it</td></tr><tr><td><code>only-assumptions</code></td><td>The same, without describing the project first</td></tr><tr><td><code>no-thinking</code></td><td>Has a model answer at once, also when it could think first</td></tr><tr><td><code>thinking-judge</code></td><td>Lets it think only when it checks a claim</td></tr><tr><td><code>tools</code></td><td>Looks into each threat with <a href="../ai-pipeline/#tools-for-models">Linie's tools</a>, and has the model write a report</td></tr><tr><td><code>tools-directly</code></td><td>The same, with threats listed without describing the project first</td></tr><tr><td><code>tools-core</code></td><td>Looks into threats with only <code>grep</code>, <code>read_lines</code> and <code>file_info</code></td></tr><tr><td><code>tools-no-notes</code>, <code>tools-no-findings</code>, <code>tools-no-reference</code>, <code>tools-no-report</code></td><td>As <code>tools</code>, without <code>note</code>, <code>list_findings</code>, the security reference, or the report</td></tr></tbody></table>
+<p>To try an idea: add a setting whose default is what happens today, add an arm that changes only that, and compare it with
+<code>product</code>. Look at cases won and lost, not only at the averages. Then:</p>
+<ul><li><p><strong>Expect noise.</strong> When <code>product</code> ran twice on <code>dev</code> with only the random marks in its questions changed, 9 of 24 files had
+another result, 4 better and 5 worse. The averages were 89 and 85. Use <code>--trials 3</code> before believing a small difference.</p></li><li><p><strong>One arm has to win at least six cases and lose none</strong> before chance is an unlikely explanation.</p></li><li><p><strong>Confirm on cases that the idea was not made with.</strong> Three ideas looked good in their first run and not in the second.</p></li></ul>
+<p><code>linie scan</code> and <code>linie assess</code> take <code>--strategy &lt;file&gt;</code> to try a strategy on a real project.</p>
+<h3 id="results">Results</h3>
+<p>One trial each unless it says more, on 18 and 19 December 2026, so differences of a few cases mean nothing. Qwen 4 35B (4-bit) is the model
+for daily comparisons. Claude Opus 5.5 shows what is possible, and is no choice in the product.</p>
+<p><strong>Files of our own</strong>, <code>dev</code>. Quiet is the share of safe files left alone.</p>
+<table><thead><tr><th>Arm</th><th>Qwen 4 35B</th><th>Quiet</th><th>Better / worse</th><th>p</th></tr></thead><tbody><tr><td><code>product</code></td><td>89</td><td>100%</td><td></td><td></td></tr><tr><td><code>library</code></td><td>88</td><td>88%</td><td>4 / 3</td><td>1.00</td></tr><tr><td><code>candidate</code></td><td>82</td><td>63%</td><td>1 / 4</td><td>0.38</td></tr><tr><td><code>explained-first</code></td><td>82</td><td>100%</td><td>1 / 2</td><td>1.00</td></tr><tr><td><code>library-depends</code></td><td>77</td><td>88%</td><td>2 / 6</td><td>0.29</td></tr><tr><td><code>explained</code></td><td>77</td><td>63%</td><td>1 / 5</td><td>0.22</td></tr><tr><td><code>withdraw</code></td><td>75</td><td>88%</td><td>4 / 6</td><td>0.75</td></tr><tr><td><code>name-last</code></td><td>73</td><td>100%</td><td>2 / 5</td><td>0.45</td></tr><tr><td><code>first-look</code></td><td>64</td><td>75%</td><td>1 / 12</td><td>0.00</td></tr></tbody></table>
+<p>Opus gets 95 with <code>product</code>. Qwen 3.8 27B gets 94, and 72 without the second look, on the 18 pairs and 6 decoys there were
+then. <code>passes</code>, <code>reference</code> and <code>reference-first</code> were no better than <code>product</code> on 19 cases, and were stopped.</p>
+<p><strong>Flaws of real projects.</strong> Chance is in brackets.</p>
+<table><thead><tr><th>Arm</th><th>Qwen 4, <code>real-dev</code></th><th>Qwen 4, <code>real</code></th><th>Opus, <code>real-dev</code></th><th>Opus, <code>real</code></th></tr></thead><tbody><tr><td><code>product</code></td><td>11 (4)</td><td>25 (7)</td><td>39 (4)</td><td>29 (14)</td></tr><tr><td><code>library</code></td><td>11 (0)</td><td></td><td>61 (7)</td><td></td></tr><tr><td><code>library-depends</code></td><td>25 (4)</td><td>32 (25)</td><td></td><td></td></tr><tr><td><code>candidate</code></td><td>32 (14)</td><td>32 (25)</td><td></td><td></td></tr><tr><td><code>explained</code></td><td>29 (7)</td><td>21 (4)</td><td></td><td></td></tr><tr><td><code>explained-first</code></td><td>29 (7)</td><td>21 (7)</td><td></td><td></td></tr></tbody></table>
+<p><strong>Flaws that span files</strong>, with Qwen 4. Better and worse are against <code>product</code>.</p>
+<table><thead><tr><th>Arm</th><th><code>dev</code>, 16</th><th><code>test</code>, 8</th><th>Better / worse, both</th><th>p</th><th>Questions, <code>dev</code></th></tr></thead><tbody><tr><td><code>product</code></td><td>56</td><td>44</td><td></td><td></td><td>914</td></tr><tr><td><code>files-only</code></td><td>67</td><td>50</td><td>5 / 1</td><td>0.22</td><td>573</td></tr><tr><td><code>bundles</code></td><td>56</td><td></td><td>4 / 3</td><td>1.00</td><td>816</td></tr></tbody></table>
+<p>On all of <code>test</code>, which nothing was tuned on, <code>product</code> gets 58 (files 73, flows 44) and <code>files-only</code> 61. Both leave every safe
+file alone.</p>
+<p><strong>Notes that another file may prevent a finding.</strong> They do not change the score, because the finding stays in the list. So the
+summary counts them. Wrong claims should have one, and real flaws should not. With Qwen 4, over one to three trials of each
+case:</p>
+<table><thead><tr><th>Cases</th><th>Wrong claims with a note</th><th>Real flaws with a note</th></tr></thead><tbody><tr><td><code>dev</code></td><td>7 of 22</td><td>0 of 27</td></tr><tr><td><code>test</code></td><td>15 of 26</td><td>1 of 17</td></tr></tbody></table>
+<p>What this says:</p>
+<ul><li><p><strong>Qwen 4 finds flaws that span files while it reads one file at a time</strong>: all 16 in <code>dev</code>. It loses points because it makes
+the same claim when another file prevents the attack.</p></li><li><p><strong>A look with the files around tells many of these claims from real flaws</strong>: nearly half of the wrong ones get a note, and
+hardly any real flaw. It was first built to set such findings aside. That hid a real flaw, so now it only adds the note.</p></li><li><p><strong>The ladder does not help to find flaws.</strong> File reviews alone were at least as good, for two thirds of the questions.</p></li><li><p><strong><code>bundles</code> helps Opus and not Qwen 4</strong>: 98 against 56 with <code>files-only</code> on 12 projects.</p></li><li><p><strong>The second look works.</strong> It is the one difference that chance cannot explain. Without it, a model reports the same flaw in
+the fixed version too.</p></li><li><p><strong>Asking differently about libraries is not proven.</strong> On the flaws it was tuned on, <code>candidate</code> looked much better. On
+others, all of the gain was in claims that also appear after the fix. Over both halves it finds 18 flaws and is wrong 11
+times, where <code>product</code> finds 10 and is wrong 3 times: the same 7 in the end.</p></li><li><p><strong>Explaining the fields of an answer changes little.</strong> <code>explained-first</code> did better on <code>test</code> (91 against 78, three trials),
+worse on <code>dev</code> (81 against 87, two trials) and about the same on real flaws. In all 92 cases it is better in 14 and worse
+in 11 (p = 0.69). Explained where a claim is judged too, it makes the model stop answering that the code already
+prevents the attack.</p></li><li><p><strong>Opus may gain from <code>library</code></strong>: 5 better, none worse, p = 0.06. Try it again with a larger local model.</p></li><li><p><strong>Real flaws are much harder than ours.</strong> Qwen 4 raises about 40% of them in the first look, and its second look drops more
+than half of those. Judging is where it loses most.</p></li></ul>
+<h2 id="for-the-harness">For the harness</h2>
+<p><code>describe</code> and <code>run</code> follow version 2 of Gezel's task pack contract. Gezel starts <code>packages/bench/dist/cli.js</code> after
+<code>pnpm build</code>.</p>
+<ul><li><p><code>--answers &lt;folder&gt;</code> lets the arms of one model share answers to the same question. Turns with tools are kept there too, in
+<code>turns</code>, and repeated when every tool returns what it did before.</p></li><li><p>Arms with tools need an endpoint that runs Gezel's turns, which a cloud model does not yet
+(<a href="../gezel-workstream/">G-14</a>). A result counts a turn's tool calls; the report is kept with it and not scored yet.</p></li><li><p>Arms that use the security reference take it from the desktop build, or from the folder that <code>LINIEBENCH_REFERENCE</code> names.</p></li><li><p><code>LINIEBENCH_FIXTURES_DIR</code> names another set, and <code>LINIEBENCH_ENDPOINT_TOKEN</code> holds the token for the endpoint.</p></li><li><p>An error that Gezel puts down to the engine is marked <code>infra</code>. Anything else that ends an answer counts against the model.</p></li></ul>
+<h2 id="next">Next</h2>
+<ol><li><p>Run the arms that did best with a larger local model and with a small one.</p></li><li><p>More cases in <code>test</code> and more real flaws. With today's numbers, only large differences can be told from chance.</p></li><li><p>The Architecture and Reports families.</p></li><li><p>Scores for the models that Linie offers, from the harness in Gezel (<a href="../gezel-workstream/">G-8</a>).</p></li></ol>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/liniebench.md"><code>docs/liniebench.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#cases">Cases</a></li><li><a href="#adding-a-case">Adding a case</a></li><li><a href="#strategies-and-arms">Strategies and arms</a></li><li><a href="#for-the-harness">For the harness</a></li><li><a href="#next">Next</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>What the built-in checks look for · Linie</title>
+    <meta name="description" content="The fixed checks that read every file, and what each of them finds.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="What the built-in checks look for · Linie">
+    <meta property="og:description" content="The fixed checks that read every file, and what each of them finds.">
+    <link rel="icon" href="../../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../" data-nav="guide" aria-current="page">Guide</a>
+          <a href="../../../design/" data-nav="design">Design</a>
+          <a href="../../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Guide">
+<p class="doc-nav-title"><a href="../../">Guide</a></p>
+<h2>Getting started</h2>
+<ul><li><a href="../../start/welcome/">What Linie does</a></li><li><a href="../../start/what-to-check/">What you can check</a></li><li><a href="../../start/the-buttons/">Scan and assess</a></li></ul>
+<h2>Reading the results</h2>
+<ul><li><a href="../findings/">Findings</a></li><li><a href="../nothing-found/">Nothing found is not the same as safe</a></li><li><a href="../files-and-the-wall/">Files and the wall</a></li><li><a href="../ai-findings/">Findings from AI</a></li><li><a href="../dismissing/">Dismissing a finding</a></li><li><a href="../changes/">What changed</a></li><li><a href="../reports/">Reports, and getting it fixed</a></li><li><a href="../investigate/">Investigate with a model</a></li><li><a href="./" aria-current="page">What the built-in checks look for</a></li></ul>
+<h2>Packages, releases and websites</h2>
+<ul><li><a href="../../checks/npm-packages/">npm packages</a></li><li><a href="../../checks/release-files/">Release files</a></li><li><a href="../../checks/websites/">Websites</a></li><li><a href="../../checks/your-own-website/">If the website is yours</a></li></ul>
+<h2>AI models</h2>
+<ul><li><a href="../../models/choose-a-model/">Choosing a model</a></li><li><a href="../../models/when-models-work/">When a model works</a></li></ul>
+<h2>Privacy and access</h2>
+<ul><li><a href="../../trust/access/">What Linie can access</a></li><li><a href="../../trust/stored/">What Linie stores</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<p class="doc-kicker">Reading the results</p>
+<h1 id="what-the-built-in-checks-look-for">What the built-in checks look for</h1>
+<p class="doc-lead">The fixed checks that read every file, and what each of them finds.</p>
+<p>The built-in checks read every text file, without a model and without running anything. They look for patterns that are
+known to mean trouble, so the same file always gets the same answer. They run first in every scan, and they are all that
+<strong>Checks only</strong> runs.</p>
+<p>Each finding names its <strong>Rule</strong>. The first part of it says which check found it:</p>
+<table><thead><tr><th>Check</th><th>Rule starts with</th><th>Reads</th></tr></thead><tbody><tr><td>Hidden characters</td><td><code>unicode/</code></td><td>Every text file</td></tr><tr><td>Text aimed at AI</td><td><code>injection/</code></td><td>Every text file</td></tr><tr><td>Secrets</td><td><code>secret/</code></td><td>Every text file</td></tr><tr><td>Hidden code</td><td><code>code/</code></td><td>Code and scripts</td></tr><tr><td>Weaknesses</td><td><code>weakness/</code></td><td>Code and scripts</td></tr><tr><td>Things that run by themselves</td><td><code>autorun/</code></td><td>Project files such as <code>package.json</code> and <code>.vscode/tasks.json</code></td></tr><tr><td>Where packages come from</td><td><code>dependency/</code></td><td><code>package.json</code>, <code>package-lock.json</code> and <code>.npmrc</code></td></tr><tr><td>GitHub workflows</td><td><code>workflow/</code></td><td><code>.github/workflows</code></td></tr><tr><td>Telling scanners to look away</td><td><code>suppression/</code></td><td>Every text file</td></tr></tbody></table>
+<p>Linie tells what kind a file is by its name and where it sits. Files that are not text are only recorded, and files over
+4 MB are too large to check. See <a href="../files-and-the-wall/">Files and the wall</a>.</p>
+<h2 id="hidden-characters">Hidden characters</h2>
+<p>Some characters change how text looks without showing up themselves. A reader then sees something other than what runs.</p>
+<ul><li><p>Characters that change the direction text is shown in.</p></li><li><p>Four or more invisible characters in a row. They can carry data or instructions that nobody sees.</p></li><li><p>In code, an invisible character inside a name, or alone where a name would be.</p></li><li><p>In code, a name that mixes Latin letters with Cyrillic or Greek ones that look the same.</p></li></ul>
+<p>In a line longer than 2,000 characters, which is library data more often than code that people read, Linie mentions each
+of these once, with low severity. Runs of invisible characters always count in full. The Files tab shows these characters,
+so you can see where they are.</p>
+<h2 id="text-aimed-at-ai">Text aimed at AI</h2>
+<p>Malicious packages carry text that tries to talk an AI reviewer into calling them safe. Linie looks for text that:</p>
+<ul><li><p>tells the reader to ignore its previous instructions,</p></li><li><p>claims that the code has been checked and found safe,</p></li><li><p>tells the reader not to report something,</p></li><li><p>speaks to AI reviewers, agents or scanners directly.</p></li></ul>
+<p>Two or more of these in one file are a stronger sign, and get a finding of high severity. Invisible characters inside the
+words do not hide them. Such text is expected in AI prompts and in articles about prompt injection.</p>
+<h2 id="secrets">Secrets</h2>
+<p>Keys and passwords written into a file:</p>
+<ul><li><p>Keys that start in a known way, from AWS, GitHub, GitLab, npm, PyPI, Slack, Stripe, Google, Anthropic, OpenAI, Hugging
+Face and SendGrid.</p></li><li><p>Private keys.</p></li><li><p>A password inside a web address, such as <code>https://name:password@example.com</code>.</p></li><li><p>A value given to a name such as <code>password</code>, <code>token</code> or <code>api_key</code> that looks random. This one is often wrong, so its
+confidence is low, and Linie skips it in lockfiles and markup.</p></li></ul>
+<p>Values that look like examples or placeholders do not count. A finding shows only the first four characters of the secret.
+When the model you chose runs on another computer, Linie hides every secret it knows from the text it sends there.</p>
+<p>A secret that was ever committed or published has to be revoked where it was issued. Deleting it from the file is not
+enough.</p>
+<h2 id="hidden-code">Hidden code</h2>
+<p>Code that hides what it does, or sends data away:</p>
+<ul><li><p>decodes text and runs it as code,</p></li><li><p>code pushed out of view by a long run of spaces,</p></li><li><p>downloads a script and runs it at once, such as <code>curl … | sh</code>,</p></li><li><p>contacts a service often used to collect stolen data, such as Discord webhooks, Telegram bots, webhook.site or ngrok,</p></li><li><p>refers to files that hold credentials, such as <code>~/.aws/credentials</code> and SSH keys, or to the address from which cloud
+servers hand out their keys,</p></li><li><p>turns every environment variable into text,</p></li><li><p>20 or more names scrambled by an obfuscation tool, such as <code>_0x3f2a</code>.</p></li></ul>
+<p>When a file reads credentials and also uses the network, it gets one more finding, of high severity. Each is ordinary on its
+own. Together they are the pattern of code that steals keys.</p>
+<h2 id="weaknesses">Weaknesses</h2>
+<p>Mistakes in code that often become vulnerabilities:</p>
+<table><thead><tr><th>Finding</th><th>Looked for in</th></tr></thead><tbody><tr><td>A shell command built from variable text</td><td>All code</td></tr><tr><td>Text run as code, such as with <code>eval</code></td><td>JavaScript and Python</td></tr><tr><td>A database query built from variable text</td><td>All code</td></tr><tr><td>A file or address taken from a web request</td><td>JavaScript</td></tr><tr><td>Data loaded in a way that can run code, such as with <code>pickle</code> or <code>yaml.load</code></td><td>Python</td></tr><tr><td>Certificate checks turned off</td><td>All code</td></tr><tr><td>A secret made with <code>Math.random</code></td><td>JavaScript</td></tr><tr><td>Electron settings that let a web page run programs and read files</td><td>JavaScript</td></tr></tbody></table>
+<p>Comments do not count. These checks cannot follow where a value comes from, so many such findings are harmless. A
+<a href="../../start/the-buttons/">review with AI</a> tells them apart better.</p>
+<h2 id="things-that-run-by-themselves">Things that run by themselves</h2>
+<p>Files that make something run when you install, open or work in a project:</p>
+<ul><li><p>npm scripts that run on install. A script that downloads or decodes something gets high severity.</p></li><li><p>Settings in <code>.npmrc</code> that change which program npm runs.</p></li><li><p>Commands in <code>binding.gyp</code>, which npm runs when it builds native code.</p></li><li><p>Editor tasks that run when the folder is opened, in <code>.vscode/tasks.json</code>.</p></li><li><p>Hooks for AI coding tools, in <code>.claude</code> and <code>.gemini</code> settings, and programs that AI tools start, in <code>.mcp.json</code>.</p></li><li><p>A command that a dev container runs on your computer before it starts.</p></li><li><p>Settings in <code>.git/config</code> that run a program, and git hooks. Cloning never creates either of them.</p></li><li><p>Lines in a Python <code>.pth</code> file that run every time Python starts.</p></li></ul>
+<h2 id="where-packages-come-from">Where packages come from</h2>
+<p>In <code>package.json</code>, <code>package-lock.json</code> and <code>.npmrc</code>:</p>
+<ul><li><p>packages from a server other than the npm registry,</p></li><li><p>packages downloaded without encryption,</p></li><li><p>packages taken straight from a git repository or a web address,</p></li><li><p>locked packages without a hash, so npm cannot tell whether a download is the one that was locked.</p></li></ul>
+<p>These checks read the project's own files. To check the packages themselves, see <a href="../../checks/npm-packages/">npm packages</a>.</p>
+<h2 id="github-workflows">GitHub workflows</h2>
+<p>In <code>.github/workflows</code>:</p>
+<ul><li><p>a workflow started by <code>pull_request_target</code> that checks out the pull request's code, which hands the repository's secrets
+to anyone who opens one,</p></li><li><p>titles, branch names and comments, which strangers write, put into a script where they can become commands,</p></li><li><p>actions used by a tag or branch name instead of a full commit hash.</p></li></ul>
+<h2 id="telling-scanners-to-look-away">Telling scanners to look away</h2>
+<p>Ignore files for other security tools, such as <code>.semgrepignore</code>, <code>.gitleaksignore</code> and <code>.trivyignore</code>, and comments such as
+<code>nosemgrep</code> and <code>nosec</code>. Linie never obeys them. It reports them, so that you can check what they hide from the other tools
+you use.</p>
+<h2 id="what-a-file-makes-use-of">What a file makes use of</h2>
+<p>The checks also note what a file of code is able to do: use the network, start programs, read and write files, read
+environment variables, run text as code, encrypt, load stored objects, sign people in, or load native code. This is not a
+finding. It is under <strong>Makes use of</strong> in the Files tab, and it helps decide which files a model reads first.</p>
+<h2 id="what-they-miss">What they miss</h2>
+<p>The checks know only the tricks that someone has described. A new one, or a flaw in how a program is meant to work, leaves
+nothing for them to match. See <a href="../nothing-found/">Nothing found is not the same as safe</a>.</p>
+<p>Packages, release files and websites have checks of their own. See <a href="../../checks/npm-packages/">npm packages</a>,
+<a href="../../checks/release-files/">Release files</a> and <a href="../../checks/websites/">Websites</a>.</p>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/packages/desktop/help/content/results/built-in-checks.md"><code>packages/desktop/help/content/results/built-in-checks.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#hidden-characters">Hidden characters</a></li><li><a href="#text-aimed-at-ai">Text aimed at AI</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#hidden-code">Hidden code</a></li><li><a href="#weaknesses">Weaknesses</a></li><li><a href="#things-that-run-by-themselves">Things that run by themselves</a></li><li><a href="#where-packages-come-from">Where packages come from</a></li><li><a href="#github-workflows">GitHub workflows</a></li><li><a href="#telling-scanners-to-look-away">Telling scanners to look away</a></li><li><a href="#what-a-file-makes-use-of">What a file makes use of</a></li><li><a href="#what-they-miss">What they miss</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

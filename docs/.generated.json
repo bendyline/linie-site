@@ -1,0 +1,4 @@
+{
+  "generator": "scripts/site-docs.mjs in bendyline/linie",
+  "note": "Generated. Change the Markdown in the Linie repository and run pnpm site:docs there."
+}

@@ -1,0 +1,1055 @@
+/*
+ * The look of linie.site, for the home page and for the pages in docs/.
+ *
+ * It follows the app's style guide (docs/style-guide.md in the Linie repository): stone and water,
+ * blocky, flat, thin lines. No rounded corners. Red and amber only ever mean a problem, and nothing
+ * is green, because Linie never says that something is safe. The colors are the app's tokens.
+ */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/hanken-grotesk.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --line: light-dark(#d2cfc5, #364146);
+  --panel: light-dark(#edebe4, #1b2225);
+  --page: light-dark(#fbfaf7, #14191b);
+  --text: light-dark(#1b2327, #e9e6dd);
+  --quiet: light-dark(#566165, #a3aeb0);
+  --accent: light-dark(#1d4e60, #8fc1d1);
+  --chosen: light-dark(#d5e1e4, #23404a);
+  --bar: light-dark(#1d4e60, #183a47);
+  --on-bar: #f3efe4;
+  --stone: light-dark(#1d4e60, #8fc1d1);
+  --stone-rough: light-dark(#6694a4, #44778a);
+  --stone-gap: light-dark(#6f7b7f, #80919a);
+  --earth: light-dark(#a98557, #dcc59c);
+  --earth-rough: light-dark(#ccb48c, #9c8664);
+  --water: light-dark(#7fa9b6, #5f9aad);
+  --failed: light-dark(#a8321f, #ff9c87);
+  --font: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --wrap: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--page);
+  color: var(--text);
+  font: 17px / 1.6 var(--font);
+  font-kerning: normal;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+}
+
+.wrap {
+  width: min(var(--wrap), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--page);
+  color: var(--text);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+.quiet {
+  color: var(--quiet);
+  font-size: 0.92rem;
+}
+
+/* --- The bar at the top, like the title bar of the app --- */
+
+.bar {
+  background: var(--bar);
+  color: var(--on-bar);
+}
+
+.bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: min(84rem, 100% - 2 * var(--gutter));
+  min-height: 3.5rem;
+  margin-inline: auto;
+}
+
+.brand {
+  display: block;
+  padding: 0.6rem 0;
+  color: inherit;
+}
+
+.wordmark {
+  display: block;
+  fill: currentColor;
+}
+
+.brand .wordmark {
+  height: 22px;
+}
+
+.bar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+}
+
+.bar-nav a {
+  display: flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0.82;
+}
+
+.bar-nav a:hover,
+.bar-nav a[aria-current] {
+  opacity: 1;
+}
+
+/* The chosen part has a thicker piece of line, as a tab has in the app. */
+.bar-nav a[aria-current] {
+  box-shadow: inset 0 -3px var(--on-bar);
+}
+
+@media (max-width: 34rem) {
+  .bar-inner {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .bar-nav {
+    width: calc(100% + 1.7rem);
+    margin-left: -0.85rem;
+  }
+
+  .bar-nav a {
+    min-height: 2.6rem;
+  }
+}
+
+/* --- Buttons --- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 2rem 0 1.25rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+.button.primary {
+  border-color: var(--bar);
+  background: var(--bar);
+  color: var(--on-bar);
+}
+
+.button.primary:hover {
+  background: color-mix(in srgb, var(--bar) 82%, #000);
+}
+
+/* --- Home: the first screen --- */
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.tag {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-text {
+  padding: clamp(3rem, 9vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+}
+
+.hero h1 {
+  max-width: 13em;
+  margin: 0;
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  max-width: 36rem;
+  margin: 1.5rem 0 0;
+  color: var(--quiet);
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.shot {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* The app stands on its wall. */
+.hero-shot {
+  margin: 0 auto 3px;
+}
+
+/* --- The wall, built from the same blocks as in the app --- */
+
+.wall {
+  --blocks: 24;
+  --gap: 3px;
+  --block: calc((100cqi - (var(--blocks) - 1) * var(--gap)) / var(--blocks));
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.hero .wall {
+  width: min(var(--wrap), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.course,
+.ground {
+  display: flex;
+  gap: var(--gap);
+}
+
+.course {
+  height: calc(var(--block) * 0.38);
+}
+
+.course > i {
+  flex: 0 0 var(--block);
+}
+
+.course > i.half {
+  flex-basis: calc(var(--block) / 2 - var(--gap) / 2);
+}
+
+/* One course of square clods, two below each block. */
+.ground > i {
+  flex: 0 0 calc((100cqi - (2 * var(--blocks) - 1) * var(--gap)) / (2 * var(--blocks)));
+  height: calc((100cqi - (2 * var(--blocks) - 1) * var(--gap)) / (2 * var(--blocks)));
+}
+
+.water {
+  height: 12px;
+  margin-inline: calc(50% - 50vw);
+  background: var(--water);
+}
+
+.mini.wall {
+  --blocks: 8;
+  --gap: 2px;
+  margin-bottom: 1.25rem;
+}
+
+.wall i,
+.legend i {
+  display: block;
+}
+
+/* The deeper Linie looked, the more solid the block. */
+.p {
+  box-shadow: inset 0 0 0 1px var(--stone-gap);
+}
+
+.r,
+.f {
+  background: var(--stone-rough)
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--page) 38%, transparent) 3px 4px
+    );
+}
+
+.s {
+  background: var(--stone);
+  box-shadow:
+    inset 0 2px rgb(255 255 255 / 28%),
+    inset 0 -2px rgb(0 0 0 / 28%);
+}
+
+.f {
+  box-shadow: inset 0 0 0 2px var(--failed);
+}
+
+.e {
+  background: var(--earth);
+  box-shadow:
+    inset 0 2px rgb(255 255 255 / 24%),
+    inset 0 -2px rgb(0 0 0 / 22%);
+}
+
+.er {
+  background: var(--earth-rough)
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--page) 38%, transparent) 3px 4px
+    );
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: 1.1rem;
+  margin-bottom: 0;
+  padding: 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.legend i {
+  width: 2rem;
+  height: 0.8rem;
+}
+
+.legend i.e {
+  width: 0.8rem;
+}
+
+/* --- Home: sections --- */
+
+.section {
+  padding: clamp(4rem, 9vw, 7rem) 0 0;
+}
+
+.section > h2,
+.promises h2,
+.tour h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 720;
+}
+
+.section-lead {
+  max-width: 40rem;
+  margin: 1rem 0 2.5rem;
+  color: var(--quiet);
+  font-size: 1.15rem;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1.6rem 1.4rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.features h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+.features p {
+  flex: 1;
+  margin: 0 0 1.1rem;
+  color: var(--quiet);
+}
+
+.features a,
+.tour-text a,
+.more {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.features a::after,
+.tour-text a::after,
+.more::after {
+  content: " →";
+}
+
+.features a:hover,
+.tour-text a:hover,
+.more:hover {
+  text-decoration: underline;
+}
+
+/* --- Home: a look at the app --- */
+
+.tour {
+  display: grid;
+  gap: clamp(4rem, 9vw, 7rem);
+  padding-top: clamp(4rem, 9vw, 7rem);
+}
+
+.tour-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.tour-row.flip {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+}
+
+.tour-row.flip .tour-text {
+  order: 2;
+}
+
+.kicker {
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tour-text p:not(.kicker) {
+  margin: 1rem 0 1.25rem;
+  color: var(--quiet);
+}
+
+.tour h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+@media (max-width: 56rem) {
+  .tour-row,
+  .tour-row.flip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-row.flip .tour-text {
+    order: 0;
+  }
+}
+
+/* --- Home: how deep --- */
+
+.depths {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.depths h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.depths p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+/* --- Home: promises --- */
+
+.promises {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+  border-block: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.promise-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 2.25rem 2.5rem;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  counter-reset: promise;
+  list-style: none;
+}
+
+.promise-list li {
+  padding-top: 1rem;
+  border-top: 3px solid var(--stone);
+  counter-increment: promise;
+}
+
+.promise-list li::before {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--quiet);
+  font: 600 0.85rem var(--mono);
+  content: counter(promise, decimal-leading-zero);
+}
+
+.promise-list h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.promise-list p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+/* --- Home: status --- */
+
+.status {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+  padding-bottom: clamp(4rem, 9vw, 7rem);
+}
+
+.status-text p:not(.eyebrow) {
+  max-width: 36rem;
+  color: var(--quiet);
+}
+
+.status-code {
+  padding-top: 3.25rem;
+}
+
+.code-title {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.status-code pre {
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 56rem) {
+  .status {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .status-code {
+    padding-top: 0;
+  }
+}
+
+/* --- Footer --- */
+
+.foot {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.foot-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem 3rem;
+  width: min(84rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 3rem 0 2.5rem;
+}
+
+.foot-mark .wordmark {
+  height: 40px;
+  fill: var(--accent);
+}
+
+.foot-mark .water {
+  fill: var(--water);
+}
+
+.foot-mark p {
+  margin: 0.75rem 0 0;
+  color: var(--quiet);
+  font-size: 0.92rem;
+}
+
+.foot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: end;
+  gap: 0.5rem 1.75rem;
+}
+
+.foot-nav a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.foot-nav a:hover {
+  text-decoration: underline;
+}
+
+.foot-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  .foot-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .foot-nav {
+    justify-content: start;
+  }
+}
+
+/* --- Documentation pages --- */
+
+.doc {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 46rem) 12rem;
+  gap: 3rem;
+  justify-content: center;
+  width: min(84rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 2.5rem 0 5rem;
+}
+
+.doc-nav,
+.doc-toc {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  font-size: 0.92rem;
+}
+
+.doc-nav ul,
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-nav-title {
+  margin: 0 0 0.5rem;
+}
+
+.doc-nav-title a {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.doc-nav h2 {
+  margin: 1.4rem 0 0.35rem;
+  padding-left: 0.7rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-nav a {
+  display: block;
+  padding: 0.28rem 0.7rem;
+  border-left: 2px solid transparent;
+  color: var(--text);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.doc-nav a:hover {
+  border-left-color: var(--line);
+}
+
+.doc-nav a[aria-current] {
+  border-left-color: var(--accent);
+  background: var(--chosen);
+  font-weight: 600;
+}
+
+.doc-number {
+  color: var(--quiet);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.doc-toc p {
+  margin: 0 0 0.5rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-toc a {
+  display: block;
+  padding: 0.22rem 0;
+  color: var(--quiet);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.doc-toc a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 78rem) {
+  .doc {
+    grid-template-columns: 14rem minmax(0, 46rem);
+  }
+
+  .doc-toc {
+    display: none;
+  }
+}
+
+/* On a phone, the text comes first and the list of pages after it. */
+@media (max-width: 52rem) {
+  .doc {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .doc-nav {
+    position: static;
+    order: 2;
+    max-height: none;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.doc-kicker {
+  margin: 0 0 0.6rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.doc-lead {
+  margin: 0 0 2rem;
+  color: var(--quiet);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.doc-source {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.prose .doc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.prose .doc-cards li {
+  margin: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.doc-cards a,
+.doc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1rem 1.15rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.doc-cards a:hover,
+.doc-section:hover {
+  background: var(--chosen);
+}
+
+.doc-cards span,
+.doc-section span {
+  color: var(--quiet);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.doc-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.doc-section {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--stone);
+}
+
+.doc-section strong {
+  font-size: 1.25rem;
+}
+
+.prose .doc-section .doc-count {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+/* --- The text of a document --- */
+
+.prose {
+  min-width: 0;
+  font-size: 1.04rem;
+  line-height: 1.68;
+}
+
+.prose h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.prose h2 {
+  margin: 2.75rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.18rem;
+}
+
+.prose h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.prose :is(h1, h2, h3, h4)[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1.1rem;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+}
+
+.prose li > p {
+  margin: 0;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose li::marker {
+  color: var(--quiet);
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose code {
+  padding: 0.08em 0.3em;
+  background: var(--panel);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  line-height: 1.55;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.88rem;
+  overflow-wrap: normal;
+}
+
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  margin: 1.5rem 0 1.75rem;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.55rem 1rem 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  border-bottom: 2px solid var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  border: 1px solid var(--line);
+}
+
+/* Squisq's feature sections, if a document ever has one, stay square like the rest. */
+.squisq-feature__media img {
+  border-radius: 0;
+}

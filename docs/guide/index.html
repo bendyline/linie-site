@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Guide · Linie</title>
+    <meta name="description" content="How to use Linie, and how far to trust its answers.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Guide · Linie">
+    <meta property="og:description" content="How to use Linie, and how far to trust its answers.">
+    <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="./" data-nav="guide" aria-current="page">Guide</a>
+          <a href="../design/" data-nav="design">Design</a>
+          <a href="../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Guide">
+<p class="doc-nav-title"><a href="./" aria-current="page">Guide</a></p>
+<h2>Getting started</h2>
+<ul><li><a href="start/welcome/">What Linie does</a></li><li><a href="start/what-to-check/">What you can check</a></li><li><a href="start/the-buttons/">Scan and assess</a></li></ul>
+<h2>Reading the results</h2>
+<ul><li><a href="results/findings/">Findings</a></li><li><a href="results/nothing-found/">Nothing found is not the same as safe</a></li><li><a href="results/files-and-the-wall/">Files and the wall</a></li><li><a href="results/ai-findings/">Findings from AI</a></li><li><a href="results/dismissing/">Dismissing a finding</a></li><li><a href="results/changes/">What changed</a></li><li><a href="results/reports/">Reports, and getting it fixed</a></li><li><a href="results/investigate/">Investigate with a model</a></li><li><a href="results/built-in-checks/">What the built-in checks look for</a></li></ul>
+<h2>Packages, releases and websites</h2>
+<ul><li><a href="checks/npm-packages/">npm packages</a></li><li><a href="checks/release-files/">Release files</a></li><li><a href="checks/websites/">Websites</a></li><li><a href="checks/your-own-website/">If the website is yours</a></li></ul>
+<h2>AI models</h2>
+<ul><li><a href="models/choose-a-model/">Choosing a model</a></li><li><a href="models/when-models-work/">When a model works</a></li></ul>
+<h2>Privacy and access</h2>
+<ul><li><a href="trust/access/">What Linie can access</a></li><li><a href="trust/stored/">What Linie stores</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="guide">Guide</h1>
+<p class="doc-lead">How to use Linie, and how far to trust its answers. The app has the same articles under Help. There is
+no release yet, so they describe the app as it is in the repository today.</p>
+<h2 id="getting-started">Getting started</h2>
+<ul class="doc-cards"><li><a href="start/welcome/"><strong>What Linie does</strong><span>It looks for security problems in code, and keeps looking.</span></a></li><li><a href="start/what-to-check/"><strong>What you can check</strong><span>A folder, a lockfile, a release file or a website.</span></a></li><li><a href="start/the-buttons/"><strong>Scan and assess</strong><span>What the buttons do, and how long they take.</span></a></li></ul>
+<h2 id="reading-the-results">Reading the results</h2>
+<ul class="doc-cards"><li><a href="results/findings/"><strong>Findings</strong><span>What severity, confidence and the filters mean.</span></a></li><li><a href="results/nothing-found/"><strong>Nothing found is not the same as safe</strong><span>What an empty list does and does not tell you.</span></a></li><li><a href="results/files-and-the-wall/"><strong>Files and the wall</strong><span>What was checked, what was not, and how to see it.</span></a></li><li><a href="results/ai-findings/"><strong>Findings from AI</strong><span>How far to trust what a model reports.</span></a></li><li><a href="results/dismissing/"><strong>Dismissing a finding</strong><span>For what you accept, or what is not a problem.</span></a></li><li><a href="results/changes/"><strong>What changed</strong><span>How this check differs from the one before.</span></a></li><li><a href="results/reports/"><strong>Reports, and getting it fixed</strong><span>Hand the findings to whoever does the work.</span></a></li><li><a href="results/investigate/"><strong>Investigate with a model</strong><span>Ask a model about a project, show it logs, and have it write a remediation report.</span></a></li><li><a href="results/built-in-checks/"><strong>What the built-in checks look for</strong><span>The fixed checks that read every file, and what each of them finds.</span></a></li></ul>
+<h2 id="packages-releases-and-websites">Packages, releases and websites</h2>
+<ul class="doc-cards"><li><a href="checks/npm-packages/"><strong>npm packages</strong><span>What Linie says about the packages a project installs.</span></a></li><li><a href="checks/release-files/"><strong>Release files</strong><span>Look inside a file before you ship or install it.</span></a></li><li><a href="checks/websites/"><strong>Websites</strong><span>Reads a site like a careful visitor without an account.</span></a></li><li><a href="checks/your-own-website/"><strong>If the website is yours</strong><span>Prove it, and Linie looks for files that should not be public.</span></a></li></ul>
+<h2 id="ai-models">AI models</h2>
+<ul class="doc-cards"><li><a href="models/choose-a-model/"><strong>Choosing a model</strong><span>Choose a model in the settings, under AI. Most run on this computer.</span></a></li><li><a href="models/when-models-work/"><strong>When a model works</strong><span>Only when you ask, overnight, or always.</span></a></li></ul>
+<h2 id="privacy-and-access">Privacy and access</h2>
+<ul class="doc-cards"><li><a href="trust/access/"><strong>What Linie can access</strong><span>Your files, the network, AI models and other programs.</span></a></li><li><a href="trust/stored/"><strong>What Linie stores</strong><span>Where it is, what is in it, and how to get rid of it.</span></a></li></ul>
+</article>
+
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

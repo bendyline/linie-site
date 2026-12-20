@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Security model · Linie</title>
+    <meta name="description" content="Linie opens hostile files, runs third-party scanners on them and shows them to AI models.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Security model · Linie">
+    <meta property="og:description" content="Linie opens hostile files, runs third-party scanners on them and shows them to AI models.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="./" aria-current="page">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="security-model">Security model</h1>
+<p>Linie opens hostile files, runs third-party scanners on them and shows them to AI models. This page says what must
+stay true, how it is enforced, and what is not covered.</p>
+<h2 id="who-we-defend-against">Who we defend against</h2>
+<ul><li><p><strong>The author of a scanned file</strong>, who wants to run code, hide a finding, or use Linie's output to attack the next tool.</p></li><li><p><strong>A compromised scanner or dependency.</strong> In March 2026 attackers took over releases of the Trivy scanner and used
+them to steal credentials.</p></li><li><p><strong>A hijacked model</strong>, following instructions it read in a file.</p></li></ul>
+<h2 id="rules">Rules</h2>
+<table><thead><tr><th>#</th><th>Rule</th><th>Enforced by</th><th>From</th></tr></thead><tbody><tr><td>1</td><td>Models get no network and no file access. Linie may send a question to a model elsewhere, once the user has chosen one</td><td>Most steps give them no tools: Linie puts text in the question. A strategy that investigates with tools, and a conversation about a project, give them only Linie's, which read the store and take no URL, path on disk or command; Gezel runs the loop and adds none of its own. A file a person attaches is copied into the store first (<a href="../../decisions/0003-models-get-read-only-tools/">0003</a>, <a href="../../decisions/0010-research-turns-run-by-gezel/">0010</a>, <a href="../../decisions/0011-investigations/">0011</a>). <a href="#models-elsewhere">Models elsewhere</a> get text and no tools</td><td>M4</td></tr><tr><td>2</td><td>Only the app downloads, and it records each request</td><td>One download module. Package checks use two fixed servers; an update of the security reference comes from GitHub and must be <a href="../security-reference/#updating-it">signed</a>; a website check uses the site you named and the public servers its pages load code from; <code>egress.log</code></td><td>M7</td></tr><tr><td>3</td><td>Scanned content is never executed</td><td>No package manager or <code>git</code> runs in a scanned folder; Linie unpacks archives itself, in memory</td><td>M1</td></tr><tr><td>4</td><td>Scanners and extractors run in an OS sandbox</td><td>No network, read-only input, one output folder; without a sandbox they do not run</td><td>M5</td></tr><tr><td>5</td><td>Configuration inside a scanned folder is never obeyed</td><td>Scanners run with config discovery off; the files are reported as findings</td><td>M2</td></tr><tr><td>6</td><td>AI cannot clear a deterministic finding</td><td>Findings are merged by rule; evidence is compared with the file (<a href="../../decisions/0004-ai-cannot-clear-findings/">0004</a>). A conversation adds a finding only after a second look, and can dismiss none</td><td>M4</td></tr><tr><td>7</td><td>Every file is accounted for</td><td>Scans record reviewed, skipped with a reason, or failed; reports show the counts. Each attached file, also inside an archive, is attached or refused with the reason</td><td>M2</td></tr><tr><td>8</td><td>Linie writes only its own data and requested exports</td><td>Writes go through the store and the exporter. Conversations and attached files are in the store; a remediation report or a trace is written only where you save it</td><td>M1</td></tr></tbody></table>
+<p>Rule 3 covers <code>git</code> because settings inside a repository can make git run commands. Linie reads branches and commits with its
+own code, which handles only the data it needs.</p>
+<h2 id="models-elsewhere">Models elsewhere</h2>
+<p>Linie uses models on this computer unless the user chooses another (<a href="../../decisions/0012-models-outside-this-computer/">0012</a>).
+Then the content of the files that it reviews leaves the computer.</p>
+<ul><li><p><strong>A person decides, in a dialog of the system.</strong> The page cannot draw or answer it, and a change of settings that names such a
+model is refused. On the command line it takes <code>--allow-elsewhere</code>. This holds for every project, until another model is chosen.</p></li><li><p><strong>It stays visible.</strong> The title bar names the company, each question is a line in <code>egress.log</code>, and a report says where a model
+ran.</p></li><li><p><strong>Known secrets are hidden</strong> in the file before a model reads it, and again in each question before it leaves. That covers what the
+fixed checks know, and no more.</p></li><li><p><strong>No other model steps in.</strong> If it cannot answer, the review stops.</p></li><li><p><strong>A command line gets no tools.</strong> Gezel starts Claude Code or Codex in an empty folder, without a shell and with only the
+variables it needs, and hands it the question through standard input. It checks each version first: the command line has to ask a
+server on this computer, and is refused if that request offers a tool. If a tool shows up later, the process is stopped.</p></li></ul>
+<p>What remains: the command line is a program of another company, with network access and the user's sign-in. It is not in a sandbox
+until <a href="../gezel-workstream/">G-1</a>.</p>
+<h2 id="reports-are-input-too">Reports are input too</h2>
+<p>A report quotes hostile code, and people will hand it to AI agents that can edit files. So:</p>
+<ul><li><p>Quoted content is always marked as quoted data.</p></li><li><p>Hand-off reports are structured, with a separate field for each quotation.</p></li><li><p>Links, images and markup in quoted text stay plain text in every export format.</p></li><li><p>Secret values are redacted. A report shows where a secret is, not what it is.</p></li></ul>
+<h2 id="showing-hostile-files">Showing hostile files</h2>
+<p>The app can show the source of every file it checked. A file opens as plain text in a read-only editor: no links to click, no
+preview, and no language service that analyzes it. Hidden and direction-changing characters are made visible. Linie opens a file
+only if it is in the last snapshot and still has the content that was checked.</p>
+<h2 id="websites">Websites</h2>
+<ul><li><p>Linie sends only GET requests, and follows links only on the site you named. From other servers it takes only the scripts
+and styles that the site's pages load.</p></li><li><p>It asks for paths the site does not link to, such as <code>/admin.php</code> or <code>/.env</code>, only after you prove you own the site
+with a DNS record or a file, and only on that site. Asking for them is reconnaissance, and even a GET can have side effects.</p></li><li><p>A public name may not lead into a private network. Code from other servers may not come from one at all, however its address
+is written. So a hostile site cannot aim Linie at your router.</p></li><li><p>The desktop app asks you, in a system dialog, before it contacts a new site. A page that was taken over cannot use an
+address to send data out.</p></li></ul>
+<p><a href="../websites/">Websites</a> has the details, and <a href="../../decisions/0006-websites-get-only/">0006</a> the reasons.</p>
+<h2 id="conversations-about-a-project">Conversations about a project</h2>
+<p>In the Investigate tab, and with <code>linie investigate</code>, you can ask a model about a project and attach files, such as logs
+(<a href="../../decisions/0011-investigations/">0011</a>).</p>
+<ul><li><p><strong>An attached file is hostile input</strong>, like a scanned file. Linie copies it into its store, and the model reads it only
+with Linie's tools, fenced as data. Linie warns when one holds a secret or text aimed at an AI reviewer.</p></li><li><p><strong>The page cannot attach a file by itself.</strong> You pick files in a system dialog. When you drop files on the page, the app
+names them in a system dialog and reads them only if you agree, so a page that was taken over can name a file but not
+attach it.</p></li><li><p><strong>What the model logs counts only after a second look</strong>, which sees the code and nothing of the conversation. So a log
+cannot argue a finding into the project.</p></li><li><p><strong>The answer is untrusted text.</strong> It is shown as Markdown in which nothing can act, and never acted on. What the model
+thinks is shown as plain text, with invisible and direction-changing characters written out. A remediation
+report says that a model wrote it, which lines Linie checked, and that its conclusions were not checked. It hides secrets
+in the lines it quotes.</p></li><li><p><strong>Only a model on this computer can do this.</strong> <a href="#models-elsewhere">One elsewhere</a> gets no tools, so Linie refuses it.</p></li><li><p>While the model answers, reviews in the background ask it nothing new.</p></li></ul>
+<h2 id="agents-that-read-findings">Agents that read findings</h2>
+<p><code>linie mcp</code> lets an AI agent list and read findings. It can change nothing, and opens no network port. Findings quote hostile
+code, so the server labels every quotation as data. Whether the agent heeds that is up to the agent: give one that reads
+findings no more access than it needs.</p>
+<h2 id="our-own-supply-chain">Our own supply chain</h2>
+<ul><li><p>Dependencies are pinned to exact versions and wait seven days after release.</p></li><li><p>An install fails if a package lost its provenance, comes from outside the registry, or wants to run an unapproved
+install script. Exceptions are listed, with reasons, in <code>pnpm-workspace.yaml</code>.</p></li><li><p>CI actions are pinned by commit. CI has read-only access, no secrets and no shared cache.</p></li></ul>
+<h2 id="not-covered">Not covered</h2>
+<ul><li><p><strong>The inference engine is not sandboxed.</strong> A bug in a model parser could be exploited by a malicious model file.
+<a href="../gezel-workstream/">G-3</a> addresses this.</p></li><li><p><strong>Linux has no filesystem sandbox for scanners yet.</strong> They stay off there until <a href="../gezel-workstream/">G-1</a> lands.</p></li><li><p><strong>Installers are not opened.</strong> Windows and Mac installers, 7z and xz files are listed as not opened.</p></li><li><p><strong>A conversation can mislead.</strong> A log written to steer the model, or a model that is wrong, can make a remediation report
+say false things. It cannot change a finding, and the report says who wrote it.</p></li><li><p><strong>A clean report is not proof of safety.</strong> It means these checks, at these versions, found nothing in the files listed.</p></li><li><p><strong>Other programs running as you</strong> can read Linie's data directory.</p></li></ul>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/security-model.md"><code>docs/security-model.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#who-we-defend-against">Who we defend against</a></li><li><a href="#rules">Rules</a></li><li><a href="#models-elsewhere">Models elsewhere</a></li><li><a href="#reports-are-input-too">Reports are input too</a></li><li><a href="#showing-hostile-files">Showing hostile files</a></li><li><a href="#websites">Websites</a></li><li><a href="#conversations-about-a-project">Conversations about a project</a></li><li><a href="#agents-that-read-findings">Agents that read findings</a></li><li><a href="#our-own-supply-chain">Our own supply chain</a></li><li><a href="#not-covered">Not covered</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

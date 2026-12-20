@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Choosing a model · Linie</title>
+    <meta name="description" content="Choose a model in the settings, under AI. Most run on this computer.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Choosing a model · Linie">
+    <meta property="og:description" content="Choose a model in the settings, under AI. Most run on this computer.">
+    <link rel="icon" href="../../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../" data-nav="guide" aria-current="page">Guide</a>
+          <a href="../../../design/" data-nav="design">Design</a>
+          <a href="../../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Guide">
+<p class="doc-nav-title"><a href="../../">Guide</a></p>
+<h2>Getting started</h2>
+<ul><li><a href="../../start/welcome/">What Linie does</a></li><li><a href="../../start/what-to-check/">What you can check</a></li><li><a href="../../start/the-buttons/">Scan and assess</a></li></ul>
+<h2>Reading the results</h2>
+<ul><li><a href="../../results/findings/">Findings</a></li><li><a href="../../results/nothing-found/">Nothing found is not the same as safe</a></li><li><a href="../../results/files-and-the-wall/">Files and the wall</a></li><li><a href="../../results/ai-findings/">Findings from AI</a></li><li><a href="../../results/dismissing/">Dismissing a finding</a></li><li><a href="../../results/changes/">What changed</a></li><li><a href="../../results/reports/">Reports, and getting it fixed</a></li><li><a href="../../results/investigate/">Investigate with a model</a></li><li><a href="../../results/built-in-checks/">What the built-in checks look for</a></li></ul>
+<h2>Packages, releases and websites</h2>
+<ul><li><a href="../../checks/npm-packages/">npm packages</a></li><li><a href="../../checks/release-files/">Release files</a></li><li><a href="../../checks/websites/">Websites</a></li><li><a href="../../checks/your-own-website/">If the website is yours</a></li></ul>
+<h2>AI models</h2>
+<ul><li><a href="./" aria-current="page">Choosing a model</a></li><li><a href="../when-models-work/">When a model works</a></li></ul>
+<h2>Privacy and access</h2>
+<ul><li><a href="../../trust/access/">What Linie can access</a></li><li><a href="../../trust/stored/">What Linie stores</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<p class="doc-kicker">AI models</p>
+<h1 id="choosing-a-model">Choosing a model</h1>
+<p class="doc-lead">Choose a model in the settings, under AI. Most run on this computer.</p>
+<p>Linie uses no model until you choose one. Open <strong>Settings…</strong> and then <strong>AI</strong>.</p>
+<ul><li><p>The list has the models that you can use now. Choose <strong>Use</strong> for the one that should read your files.</p></li><li><p><strong>Add model…</strong> shows those you can download. Larger ones find more, and take longer. Models come through Gezel, which Linie
+brings along. A download can be many gigabytes, and goes on when you close the settings. The first model you add is used at
+once.</p></li><li><p>Many models come in several versions. A smaller one, such as Q4, needs less memory than Q8 and answers a little less well.
+Some also run on another engine. Without a preference, take the version that is already selected.</p></li><li><p>A model need not be in the list. Under <strong>Hugging Face</strong>, enter its link or name; under <strong>File</strong>, choose GGUF files that you
+have. Gezel checks first whether such a model can run here. Nobody has tried how well it reviews code.</p></li><li><p><strong>Cancel</strong> stops a download and keeps what is here, so <strong>Resume</strong> continues later. <strong>Remove</strong> frees the space. The model in
+use cannot be removed.</p></li><li><p>Models that you already have in Gezel are ready to use. They say <strong>Shared with Gezel</strong>, and are removed there.</p></li></ul>
+<p>These models run here, so neither your files nor the questions about them leave this computer. Read
+<a href="../../results/ai-findings/">how far to trust</a> what they find.</p>
+<h2 id="use-claude-code-or-codex">Use Claude Code or Codex</h2>
+<p>If you are signed in to one of these on this computer, its models can read your files too. Under <strong>Add model…</strong>, open
+<strong>Command lines</strong>. Linie looks whether you have them, checks that their models get no tools, and asks a model one short question
+before it adds it.</p>
+<p>Such a model does not run here. When you choose <strong>Use</strong>, Linie asks you first, because from then on:</p>
+<ul><li><p>The content of the files it reads is sent to the company: to Anthropic for Claude Code, to OpenAI for Codex. That holds for
+every project, so think of code that is not yours to share.</p></li><li><p>It counts towards your plan there, or costs money.</p></li><li><p>Linie hides the passwords and keys that its fixed checks know. It can miss others.</p></li><li><p>The title bar says where files go. Select it to change the model.</p></li><li><p>The model works only when you ask. You can change that under <strong>When may it work?</strong></p></li></ul>
+<p>Linie never sees your sign-in. It works with the command line that you installed, and only while you are signed in there.</p>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/packages/desktop/help/content/models/choose-a-model.md"><code>packages/desktop/help/content/models/choose-a-model.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

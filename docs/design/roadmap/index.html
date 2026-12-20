@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Roadmap · Linie</title>
+    <meta name="description" content="Linie tracks code over time, analyzes it with deterministic checks and local AI, and reports what needs defending.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Roadmap · Linie">
+    <meta property="og:description" content="Linie tracks code over time, analyzes it with deterministic checks and local AI, and reports what needs defending.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="./" aria-current="page">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="roadmap">Roadmap</h1>
+<p>Linie tracks code over time, analyzes it with deterministic checks and local AI, and reports what needs
+defending. It never changes the code it scans.</p>
+<h2 id="milestones">Milestones</h2>
+<p>Everything is built except the parts of M5 and M8 that run other programs. Those wait for a sandbox from Gezel (G-1).</p>
+<table><thead><tr><th>Status</th><th>Milestones</th></tr></thead><tbody><tr><td>Built</td><td>M0 to M4, M6, M7, M9</td></tr><tr><td>Partly built</td><td>M5: comparing branches works, scanners do not exist yet. M8: archives open, installers do not.</td></tr></tbody></table>
+<table><thead><tr><th>#</th><th>Milestone</th><th>Delivers</th><th>Needs from <a href="../gezel-workstream/">Gezel</a></th></tr></thead><tbody><tr><td><strong>M0</strong></td><td>Foundations</td><td>Design, package structure, CI, an empty desktop window</td><td>—</td></tr><tr><td><strong>M1</strong></td><td>Content store</td><td>Folder snapshots and diffs; CLI <code>corpus</code>, <code>snapshot</code>, <code>diff</code></td><td>—</td></tr><tr><td><strong>M2</strong></td><td>Light scan</td><td>Built-in checks, findings, first reports; CLI <code>scan</code>, <code>findings</code>, <code>dismiss</code>, <code>report</code></td><td>—</td></tr><tr><td><strong>M3</strong></td><td>Desktop app</td><td>Add and watch a folder, findings, diffs, report viewer, a page on what Linie can access</td><td>—</td></tr><tr><td><strong>M4</strong></td><td>AI file review</td><td>Per-file review in priority order, resumable over days; first benchmark</td><td>G-4, G-5 help</td></tr><tr><td><strong>M5</strong></td><td>External scanners</td><td>Compare a branch with main; Opengrep, Gitleaks and zizmor in a sandbox</td><td><strong>G-1</strong></td></tr><tr><td><strong>M6</strong></td><td>Whole-project analysis</td><td>Architecture, data flow, authentication review, threat model, investigations; hand-off reports; MCP server</td><td>G-3, G-5 help</td></tr><tr><td><strong>M7</strong></td><td>npm bill of health</td><td>A verdict on every package in a lockfile, and on what changed between versions</td><td>—</td></tr><tr><td><strong>M8</strong></td><td><a href="../releases/">Release files</a></td><td>zip, tgz, deb and asar, also nested; later exe, msi and others</td><td><strong>G-1</strong></td></tr><tr><td><strong>M9</strong></td><td><a href="../websites/">Websites</a></td><td>Read and analyze a site; detect changes; look for exposed files on sites you prove you own</td><td>—</td></tr></tbody></table>
+<p>Installers wait for signing certificates. An unsigned installer is the wrong start for a security tool.</p>
+<p>Later candidates: a branch compared with main and a project's GitHub releases as parts of the project, as its dependencies
+are now; models of a cloud provider or a server in the network, signed scan results to ship with a release, an audit of a developer's own
+machine (editor extensions, MCP servers, agent skills), a pre-publish check, and a VS Code extension.</p>
+<h2 id="when-a-milestone-is-done">When a milestone is done</h2>
+<p>Each of these is an automated test.</p>
+<ul><li><p><strong>M1:</strong> The same files give the same tree hash on Windows, macOS and Linux. A scan that is killed resumes
+cleanly. The <a href="../content-store/#speed-targets">speed targets</a> have been measured.</p></li><li><p><strong>M2:</strong> After one file changes, a rescan analyzes one file. Opening a report makes no network request.</p></li><li><p><strong>M3:</strong> Adding a folder, scanning it and reading the report makes no network request.</p></li><li><p><strong>M4:</strong> An interrupted scan repeats no finished work. The benchmark reports precision and recall for each model.
+A finding whose evidence cannot be verified stays out of the main report.</p></li><li><p><strong>M5:</strong> Each scanner runs with the network denied, or is disabled with a visible reason. An ignore file planted in
+a scanned folder is reported and has no effect.</p></li><li><p><strong>M6:</strong> The benchmark compares the <a href="../ai-pipeline/#the-ladder">ladder</a> with a direct review. A separate tool can
+fetch and work through findings over MCP.</p></li><li><p><strong>M8:</strong> An archive made to fill the disk or to write outside its folder does neither. A file Linie cannot open is listed.</p></li><li><p><strong>M9:</strong> Checking a site sends nothing but GET requests. It asks for hidden files only with proof and only on that site, and
+other servers get requests only for the code its pages load.</p></li><li><p><strong>M7:</strong> A project lists what it depends on without a network request. A lockfile produces a bill of health that states its coverage. A known malicious version is flagged
+without AI.</p></li></ul>
+<h2 id="the-benchmark-liniebench">The benchmark (Liniebench)</h2>
+<p><a href="../liniebench/">Liniebench</a> holds security review tasks with known answers, and compares models and ways to use them. Try
+every change to a prompt on it, and on a real project. Small, tidy samples make a model look better than it is: the
+first version of file review scored 80% on them, and nearly all of its findings in a real project were guesses.</p>
+<p>What it showed about whole-project analysis is in the <a href="../ai-pipeline/#does-the-ladder-help">AI pipeline</a>.</p>
+<ul><li><p><strong>Next:</strong> more and larger projects, scores for the models that Linie offers, and findings per hour, to tune
+<a href="../scan-pipeline/#priority">scan priorities</a>.</p></li></ul>
+<h2 id="known-risks">Known risks</h2>
+<ul><li><p><strong>Local models may not be precise enough.</strong> That is why the benchmark arrives before the whole-project analysis.</p></li><li><p><strong>Gezel's <code>runTurn</code> API is a preview.</strong> The engine reaches it through one interface, so a change stays in one file.</p></li><li><p><strong>Linux has no filesystem sandbox until G-1.</strong> External scanners stay off there until it lands.</p></li><li><p><strong>Only one program at a time can use Linie's models.</strong> Gezel allows one host for each data folder, so the CLI and the
+desktop app cannot both review. The second one says so.</p></li></ul>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/roadmap.md"><code>docs/roadmap.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#milestones">Milestones</a></li><li><a href="#when-a-milestone-is-done">When a milestone is done</a></li><li><a href="#the-benchmark-liniebench">The benchmark (Liniebench)</a></li><li><a href="#known-risks">Known risks</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

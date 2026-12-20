@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>0006 — Websites: GET only, and hidden files only for the owner · Linie</title>
+    <meta name="description" content="Checking a website means sending requests to a computer that belongs to someone.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="0006 — Websites: GET only, and hidden files only for the owner · Linie">
+    <meta property="og:description" content="Checking a website means sending requests to a computer that belongs to someone.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../../design/" data-nav="design">Design</a>
+          <a href="../" data-nav="decisions" aria-current="page">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Decisions">
+<p class="doc-nav-title"><a href="../">Decisions</a></p>
+
+<ul><li><a href="../0001-toolchain-and-architecture/"><span class="doc-number">0001</span> Gezel's toolchain, DocBlocks' architecture</a></li><li><a href="../0002-content-store/"><span class="doc-number">0002</span> The content store is its own package on node:sqlite</a></li><li><a href="../0003-models-get-read-only-tools/"><span class="doc-number">0003</span> Models get only Linie's read-only tools</a></li><li><a href="../0004-ai-cannot-clear-findings/"><span class="doc-number">0004</span> AI cannot clear a deterministic finding</a></li><li><a href="../0005-no-executable-bit/"><span class="doc-number">0005</span> Tree hashes leave out the executable bit</a></li><li><a href="./" aria-current="page"><span class="doc-number">0006</span> Websites: GET only, and hidden files only for the owner</a></li><li><a href="../0007-one-editor-through-squisq/"><span class="doc-number">0007</span> One editor, hosted by squisq, and inline styles for it</a></li><li><a href="../0008-help-and-security-reference-as-catalogs/"><span class="doc-number">0008</span> Help and security reference are catalogs, and the app can hold a newer one</a></li><li><a href="../0009-liniebench/"><span class="doc-number">0009</span> Liniebench: Linie owns the tasks, Gezel runs them</a></li><li><a href="../0010-research-turns-run-by-gezel/"><span class="doc-number">0010</span> Models look into a project in turns that Gezel runs, with Linie's tools</a></li><li><a href="../0011-investigations/"><span class="doc-number">0011</span> A person can investigate a project with a model, and attach files</a></li><li><a href="../0012-models-outside-this-computer/"><span class="doc-number">0012</span> Models outside this computer</a></li><li><a href="../0013-dependencies-belong-to-a-project/"><span class="doc-number">0013</span> What a project depends on belongs to the project</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="0006--websites-get-only-and-hidden-files-only-for-the-owner">0006 — Websites: GET only, and hidden files only for the owner</h1>
+<p>Status: Accepted (2026-12)</p>
+<h2 id="context">Context</h2>
+<p>Checking a website means sending requests to a computer that belongs to someone. Some sites change data on a GET. Asking for
+paths such as <code>/.env</code> is what an attacker does first, and may be against the law without permission.</p>
+<h2 id="decision">Decision</h2>
+<ul><li><p>Linie sends only GET requests, without credentials. It checks the one site the user named.</p></li><li><p>It asks only for what the site itself links to or loads, follows its <code>robots.txt</code>, and leaves addresses alone that look
+like they act.</p></li><li><p>From other servers it takes only the scripts and styles that the site's pages load, as every visitor's browser does. They
+must be on the public internet. Nothing else is asked of them, because their owners agreed to no check.</p></li><li><p>It asks for hidden files only on that one site, and only after the user proves control of it, with a file or a DNS record. Both hold a code that
+depends on the site and on a key that only this copy of Linie has. Sites on the same computer need no proof. Linie goes by
+the address it connects to and not by the name, because a hosts file can send <code>foo.test</code> to someone else's server.</p></li><li><p>The file is in the root folder, is named after its code and contains it. The code is not a secret, so the file can be
+committed, and several people and sites can keep theirs side by side.</p></li><li><p>In the desktop app, the main process shows the address and asks the user before the first request. The page cannot
+start one, because an address can carry data out.</p></li></ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<ul><li><p><strong>A checkbox that says "I own this site".</strong> It stops nobody, and Linie would then be a tool for probing other people's
+sites.</p></li><li><p><strong>Staying on the one site completely.</strong> Linie did so at first. But code from a CDN can do whatever the page can, so the most
+dangerous part of many sites went unread.</p></li><li><p><strong>A proof file with a fixed name</strong>, such as <code>/.well-known/linie-verification.txt</code>. It holds one code, so people who share a
+site, or a staging and a production site from one repository, would overwrite each other's. Some hosts also leave out
+folders that start with a dot.</p></li><li><p><strong>An empty file with a secret name.</strong> Many sites answer every address with a page, so a file that seems to be there proves
+little.</p></li><li><p><strong>A real browser</strong>, which would also see what scripts build. It runs hostile code and sends requests Linie does not
+control. It could come later, inside a sandbox.</p></li></ul>
+<h2 id="consequences">Consequences</h2>
+<ul><li><p>Linie misses what appears only after signing in or after scripts run. Reports say so.</p></li><li><p>Owners have to do a small piece of work once for each site and each copy of Linie.</p></li><li><p>The proof stops careless use, not someone who changes Linie's code.</p></li><li><p>A page decides which other servers Linie contacts. Limits on their number, their address and their port keep a hostile page
+from using Linie against others or against the user's own network.</p></li><li><p>Linie asks every site for its proof file. The code in that address could let a site recognize the same copy of Linie in
+later checks. It differs for each site, so it cannot link visits to different sites.</p></li></ul>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/decisions/0006-websites-get-only.md"><code>docs/decisions/0006-websites-get-only.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#context">Context</a></li><li><a href="#decision">Decision</a></li><li><a href="#alternatives-considered">Alternatives considered</a></li><li><a href="#consequences">Consequences</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

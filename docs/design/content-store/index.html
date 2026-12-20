@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Content store · Linie</title>
+    <meta name="description" content="The store answers two questions quickly:">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Content store · Linie">
+    <meta property="og:description" content="The store answers two questions quickly:">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="./" aria-current="page">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="content-store">Content store</h1>
+<p>The store answers two questions quickly: <em>what changed?</em> and <em>have we already analyzed this?</em> It is a separate package,
+<code>@bendyline/linie-store</code>, and knows nothing about AI or Gezel.</p>
+<h2 id="files-trees-and-snapshots">Files, trees and snapshots</h2>
+<ul><li><p><strong>File:</strong> identified by the SHA-256 of its raw bytes. Nothing is normalized, because whitespace and invisible
+characters can be the attack.</p></li><li><p><strong>Tree:</strong> identified by the SHA-256 of its sorted entries. Each entry has a name, a kind (file, link or folder) and a
+hash. A fixed prefix keeps a tree hash from ever matching a file hash. A symlink is recorded by its target and never
+followed. Empty folders and the executable bit are left out (<a href="../../decisions/0005-no-executable-bit/">0005</a>).</p></li><li><p><strong>Snapshot:</strong> a root tree, where it came from, and the snapshot before it.</p></li></ul>
+<p>Comparing two snapshots visits only the folders whose hashes differ. It reports files added, removed, modified and
+renamed (same content, new path).</p>
+<h2 id="fast-rescans">Fast rescans</h2>
+<p>A cache of size, modified time and file id lets a rescan skip files that did not change. A file modified in the same
+instant as the last scan is hashed again, as git does, because its timestamp cannot be trusted. File system
+notifications only suggest when to look; the walk decides what changed.</p>
+<h2 id="results">Results</h2>
+<p>Each result is stored under four things:</p>
+<ol><li><p>the hash of what was analyzed</p></li><li><p>the analyzer</p></li><li><p>the analyzer's version</p></li><li><p>a hash of its settings, such as rule set, model, prompt and schema versions</p></li></ol>
+<p>The same file in ten projects is analyzed once. Updating one rule set invalidates only that analyzer's results.
+An analysis of a whole project also records every result it read, and runs again only when one of them changes.</p>
+<h2 id="scans">Scans</h2>
+<p>There is no queue on disk. Every file without a usable result is work to do, so each scan works out its plan from the
+results it already has. That is what lets a scan stop, or be killed, and later continue without repeating anything.</p>
+<p>A scan claims its corpus before it starts and refreshes that claim every few seconds. No other program using the store can
+scan the same corpus at the same time. A claim that goes quiet for a minute belongs to a scan that died, and the next
+one takes over.</p>
+<h2 id="what-is-kept">What is kept</h2>
+<table><thead><tr><th>Source</th><th>Kept</th></tr></thead><tbody><tr><td>Watched folder</td><td>Hashes, paths and short evidence quotes. Content is read from the folder and checked against its hash. Keeping full content is a setting.</td></tr><tr><td>Packages, archives, websites</td><td>Full content, compressed, in a database of its own (<code>contents.db</code>)</td></tr></tbody></table>
+<p>Downloaded content never exists as loose files. Antivirus software would remove hostile ones in the middle of a scan, and
+someone could run them by accident. Linie's own 593 packages take 570 MB, most of it programs that come prebuilt for every
+system. Projects that use the same version share it, and it is deleted with the last corpus that needs it. The file hashes and
+results of packages from npm stay. A published version never changes, so the next project with it starts from what is known.</p>
+<h2 id="ignoring-files">Ignoring files</h2>
+<p>Ignore rules are Linie's own settings and live outside the scanned folder. A project's <code>.gitignore</code> lowers a file's
+priority and nothing more. Every skipped file is recorded with its reason.</p>
+<h2 id="speed-targets">Speed targets</h2>
+<p>Measured on 18 December 2026 on a Windows 11 desktop with 20 cores and an SSD, scanning a checkout of Gezel:</p>
+<table><thead><tr><th>What</th><th>Target</th><th>Measured</th></tr></thead><tbody><tr><td>Read and hash 100,000 files</td><td>About a minute</td><td>93,004 files (24 GB) in 23 seconds</td></tr><tr><td>Rescan with no changes</td><td>A few seconds</td><td>1.7 seconds</td></tr><tr><td>Run the built-in checks</td><td>Minutes</td><td>29,546 text files in 44 seconds, with two other scans running</td></tr><tr><td>Compare snapshots</td><td>Depends on the change, not the size</td><td>Opens only folders that differ (tested)</td></tr></tbody></table>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/content-store.md"><code>docs/content-store.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#files-trees-and-snapshots">Files, trees and snapshots</a></li><li><a href="#fast-rescans">Fast rescans</a></li><li><a href="#results">Results</a></li><li><a href="#scans">Scans</a></li><li><a href="#what-is-kept">What is kept</a></li><li><a href="#ignoring-files">Ignoring files</a></li><li><a href="#speed-targets">Speed targets</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>The npm bill of health · Linie</title>
+    <meta name="description" content="linie npm &lt;project&gt; checks every package a lockfile installs.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="The npm bill of health · Linie">
+    <meta property="og:description" content="linie npm &lt;project&gt; checks every package a lockfile installs.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="./" aria-current="page">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="the-npm-bill-of-health">The npm bill of health</h1>
+<p><code>linie npm &lt;project&gt;</code> checks every package a lockfile installs. <code>linie npm &lt;name&gt;@&lt;version&gt;</code> checks one. The desktop app
+does the same from a lockfile you choose, and repeats it once a day, because advisories appear while your files stay the
+same. You can turn that off in its settings.</p>
+<h2 id="as-a-part-of-a-project">As a part of a project</h2>
+<p>Once Linie tracks a folder, it finds the lockfiles in it and says how many packages they install. That needs no network. With
+<strong>Check dependencies</strong> in the app, <code>linie scan &lt;folder&gt; --dependencies</code>, or a <a href="../scan-pipeline/#profiles">full scan</a>, it also
+checks them. From then on the app keeps up with them, every day and when a lockfile changes.</p>
+<ul><li><p><strong>All lockfiles of a folder count together</strong>, and each package once. Lockfiles in tests and examples do not count, because
+nothing installs them.</p></li><li><p><strong>Two lockfiles can expect different content of one version.</strong> Then Linie checks what the first one expects, and names the
+other.</p></li><li><p><strong>Linie names the lists that it cannot use</strong>, such as a <code>uv.lock</code>, or a <code>package.json</code> without a lockfile.</p></li><li><p><strong>The packages come from npm and not from <code>node_modules</code></strong>
+(<a href="../../decisions/0013-dependencies-belong-to-a-project/">0013</a>).</p></li></ul>
+<h2 id="how-it-works">How it works</h2>
+<ol><li><p>Read the lockfile from npm (version 7 or newer), pnpm or Yarn 1. The exact versions and hashes matter, so there is no
+check without one.</p></li><li><p>Ask <a href="https://osv.dev">OSV</a>, a public database, which of those versions are known to be vulnerable or malicious. This
+happens in every check.</p></li><li><p>Ask the npm registry about each package. These facts are kept for twelve hours.</p></li><li><p>Download each package, check it against its hash, and unpack it in memory.</p></li><li><p>Run the <a href="../scan-pipeline/#built-in-checks">built-in checks</a> on every file.</p></li><li><p>For a version less than 45 days old, do the same with the version before it and compare what the two can do.</p></li></ol>
+<p>Nothing is installed or run. Each version is downloaded once and kept compressed in Linie's data folder, so the next check
+of any project that uses it is quick. What the checks and models found in it stays known even when no project uses it any
+more, so Linie knows more packages over time. All packages together form one snapshot, with a folder for each package. That is why
+comparing snapshots, reviewing with AI and writing reports work on them like on any other folder.</p>
+<h2 id="verdicts">Verdicts</h2>
+<table><thead><tr><th>Verdict</th><th>Means</th></tr></thead><tbody><tr><td>Danger</td><td>Known malware, or content that differs from what npm serves</td></tr><tr><td>Needs attention</td><td>Something serious: a severe vulnerability, code that looks like it steals keys, a removed version</td></tr><tr><td>Could not be checked</td><td>Not from the npm registry, or the download failed. This is not an all-clear.</td></tr><tr><td>Worth a look</td><td>Something unusual, such as a release only days old</td></tr><tr><td>Nothing found</td><td>What it says. New malware that looks ordinary can still pass.</td></tr></tbody></table>
+<h2 id="signals-about-a-package">Signals about a package</h2>
+<table><thead><tr><th>Signal</th><th>Why it matters</th></tr></thead><tbody><tr><td>Known malicious or vulnerable</td><td>Someone already found it</td></tr><tr><td>Lockfile hash differs from npm's</td><td>A published version never changes</td></tr><tr><td>Version gone from npm</td><td>npm removes malware</td></tr><tr><td>Published less than a week ago</td><td>Most malicious releases are caught within days</td></tr><tr><td>Package less than a month old</td><td>Look-alike names are usually new</td></tr><tr><td>Proof of origin missing, although earlier versions had it</td><td>A stolen account publishing by hand</td></tr><tr><td>First release by this account</td><td>The same</td></tr><tr><td>Install script that earlier versions did not have</td><td>The most common way in</td></tr><tr><td>New abilities since the version before</td><td>Network, processes, credentials, code from text, native code</td></tr><tr><td>Odd archive: duplicate files, paths that escape, links</td><td>Made to look different to different tools</td></tr></tbody></table>
+<p>Linie leaves out weak spots in a package's own code, its project settings and its tests. They are the authors' concern, and
+would bury what matters to you.</p>
+<h2 id="what-is-sent">What is sent</h2>
+<p>The names and versions of packages from the npm registry go to <code>registry.npmjs.org</code> and <code>api.osv.dev</code>. Packages from other
+places are listed as not checked, and their names are not sent. <code>linie network</code> shows every request.</p>
+<h2 id="in-ci">In CI</h2>
+<pre class="squisq-code-block"><code class="language-sh">linie npm . --fail-on high</code></pre>
+<p>It exits with 1 when a package has a finding that serious. Linie checks itself this way every day
+(<code>.github/workflows/dependencies.yml</code>).</p>
+<h2 id="not-there-yet">Not there yet</h2>
+<ul><li><p>Comparing a package with its source repository</p></li><li><p>Comparing <code>node_modules</code> with what npm serves, to find changes made after the download</p></li><li><p>Yarn 2 and newer</p></li><li><p>Other ecosystems, such as PyPI</p></li></ul>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/npm.md"><code>docs/npm.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#as-a-part-of-a-project">As a part of a project</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#verdicts">Verdicts</a></li><li><a href="#signals-about-a-package">Signals about a package</a></li><li><a href="#what-is-sent">What is sent</a></li><li><a href="#in-ci">In CI</a></li><li><a href="#not-there-yet">Not there yet</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

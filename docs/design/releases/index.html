@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Checking a release file · Linie</title>
+    <meta name="description" content="linie release &lt;file&gt; looks inside a file you are about to ship or install.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Checking a release file · Linie">
+    <meta property="og:description" content="linie release &lt;file&gt; looks inside a file you are about to ship or install.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="./" aria-current="page">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="checking-a-release-file">Checking a release file</h1>
+<p><code>linie release &lt;file&gt;</code> looks inside a file you are about to ship or install. With <code>--previous &lt;file&gt;</code>, it also says what
+changed since an earlier release. The desktop app has "Choose file" for the first of these.</p>
+<h2 id="what-it-opens">What it opens</h2>
+<table><thead><tr><th>Format</th><th>Notes</th></tr></thead><tbody><tr><td>zip</td><td>Also jar, apk, vsix, nupkg, whl and other names for the same format</td></tr><tr><td>tar, tgz, gz, zst</td><td></td></tr><tr><td>deb</td><td>The control files and the data</td></tr><tr><td>asar</td><td>The code of an Electron app</td></tr></tbody></table>
+<p>Archives inside archives are opened too. Linie reads them with its own code or a parser it pins, in memory. It writes nothing
+it finds to a folder and runs nothing. Limits on size, number of files and depth stop an archive built to fill your disk.</p>
+<p>Formats it cannot open, such as exe, msi, dmg, 7z and xz, are listed as not opened, which is not an all-clear. Opening them
+needs other programs, and those wait for a <a href="../gezel-workstream/">sandbox</a>.</p>
+<h2 id="what-it-checks">What it checks</h2>
+<ul><li><p><strong>Everything inside</strong>, with the same <a href="../scan-pipeline/#built-in-checks">built-in checks</a> as a folder.</p></li><li><p><strong>Files that should not ship</strong>, such as keys, <code>.env</code> files, git history and source maps.</p></li><li><p><strong>How the archive was made:</strong> paths that point outside, two files with one name, names that disagree, links and encrypted
+files. Tools disagree about these, so a reviewer may see something other than what gets installed.</p></li><li><p><strong>Windows programs:</strong> whether they have a signature and standard memory protection.</p></li></ul>
+<p>Linie does not check whether a signature is valid or who made it, nor whether a release matches its source code.</p>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/releases.md"><code>docs/releases.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#what-it-opens">What it opens</a></li><li><a href="#what-it-checks">What it checks</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

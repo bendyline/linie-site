@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Design · Linie</title>
+    <meta name="description" content="How Linie works inside, and why: the design documents from its repository.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Design · Linie">
+    <meta property="og:description" content="How Linie works inside, and why: the design documents from its repository.">
+    <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../guide/" data-nav="guide">Guide</a>
+          <a href="./" data-nav="design" aria-current="page">Design</a>
+          <a href="../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="./" aria-current="page">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="roadmap/">Roadmap</a></li><li><a href="security-model/">Security model</a></li><li><a href="architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="scan-pipeline/">Scan pipeline</a></li><li><a href="ai-pipeline/">AI pipeline</a></li><li><a href="npm/">The npm bill of health</a></li><li><a href="releases/">Checking a release file</a></li><li><a href="websites/">Checking a website</a></li><li><a href="security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="content-store/">Content store</a></li><li><a href="style-guide/">Style guide</a></li><li><a href="liniebench/">Liniebench</a></li><li><a href="gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="design">Design</h1>
+<p class="doc-lead">How Linie works inside, and why. These are the design documents that its developers work from, so they
+change as Linie does.</p>
+<h2 id="overview">Overview</h2>
+<ul class="doc-cards"><li><a href="roadmap/"><strong>Roadmap</strong><span>Linie tracks code over time, analyzes it with deterministic checks and local AI, and reports what needs defending.</span></a></li><li><a href="security-model/"><strong>Security model</strong><span>Linie opens hostile files, runs third-party scanners on them and shows them to AI models.</span></a></li><li><a href="architecture/"><strong>Architecture</strong><span>scripts/check-boundaries.mjs checks these rules in pnpm lint.</span></a></li></ul>
+<h2 id="how-linie-checks">How Linie checks</h2>
+<ul class="doc-cards"><li><a href="scan-pipeline/"><strong>Scan pipeline</strong><span>AI review is slow.</span></a></li><li><a href="ai-pipeline/"><strong>AI pipeline</strong><span>How Linie uses models.</span></a></li><li><a href="npm/"><strong>The npm bill of health</strong><span>linie npm &lt;project&gt; checks every package a lockfile installs.</span></a></li><li><a href="releases/"><strong>Checking a release file</strong><span>linie release &lt;file&gt; looks inside a file you are about to ship or install.</span></a></li><li><a href="websites/"><strong>Checking a website</strong><span>linie site &lt;address&gt; reads what a website sends to everyone who visits it, and checks it.</span></a></li><li><a href="security-reference/"><strong>The security reference</strong><span>Linie comes with about 1,900 articles on weaknesses in software and how to prevent them:</span></a></li></ul>
+<h2 id="how-linie-is-built">How Linie is built</h2>
+<ul class="doc-cards"><li><a href="content-store/"><strong>Content store</strong><span>The store answers two questions quickly:</span></a></li><li><a href="style-guide/"><strong>Style guide</strong><span>How Linie looks, and why.</span></a></li><li><a href="liniebench/"><strong>Liniebench</strong><span>Liniebench measures how well models review code for security, and which way of asking them works best.</span></a></li><li><a href="gezel-workstream/"><strong>Gezel workstream</strong><span>Linie should leave Gezel a safer and more capable host for AI.</span></a></li></ul>
+</article>
+
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

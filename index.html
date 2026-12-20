@@ -3,38 +3,332 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
     <meta name="color-scheme" content="light dark">
-    <title>Linie</title>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        min-height: 100svh;
-        display: grid;
-        place-content: center;
-        gap: 0.75rem;
-        padding: 1.5rem;
-        box-sizing: border-box;
-        text-align: center;
-        font: 1rem/1.5 system-ui, sans-serif;
-      }
-      h1 {
-        margin: 0;
-        font-size: 2rem;
-        font-weight: 600;
-        line-height: 1.2;
-      }
-      p {
-        margin: 0;
-      }
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-      }
-    </style>
+    <title>Linie: a line of defense for your code</title>
+    <meta name="description" content="Linie is a free, open-source security scanner that runs on your own computer. It keeps track of your code over time, checks it with fixed rules and local AI models, and reports what needs defending.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Linie: a line of defense for your code">
+    <meta property="og:description" content="A free, open-source security scanner that runs on your own computer. Coming soon.">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/site.css">
   </head>
-  <body>
-    <h1>Coming soon.</h1>
-    <p><a href="https://github.com/bendyline/linie">github.com/bendyline/linie</a></p>
+  <!--
+    Designed by hand, and kept up to date by hand or with an AI model. AGENTS.md says how.
+    The header and footer are the same as in templates/doc.html: change both together.
+  -->
+  <body class="home">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="./" aria-label="Linie home" aria-current="page">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="docs/guide/" data-nav="guide">Guide</a>
+          <a href="docs/design/" data-nav="design">Design</a>
+          <a href="docs/decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-text">
+          <p class="eyebrow"><span class="tag">Coming soon</span> Free and open source, for macOS, Windows and Linux</p>
+          <h1 id="hero-title">A line of defense for your&nbsp;code.</h1>
+          <p class="lead">Linie is a security scanner that runs on your own computer. It keeps track of your code over
+            time, checks it with fixed rules and local AI models, and writes reports about what needs defending.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/bendyline/linie">Follow Linie on GitHub</a>
+            <a class="button" href="docs/guide/">Read the guide</a>
+          </div>
+          <p class="quiet">There is no release yet. The desktop app and the command line work, built from source.</p>
+        </div>
+
+        <figure class="wrap shot hero-shot">
+          <picture>
+            <source srcset="assets/screenshots/findings-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/findings-light.webp" width="2560" height="1600"
+              alt="The Linie window. A project called harbor-api has 21 findings. The selected one, a shell command built from variable text, is marked in the code of src/routes/files.js, with its severity, confidence and rule beside it.">
+          </picture>
+        </figure>
+
+        <!-- The wall from the app: each block is a group of files, as solid as Linie has looked at them. -->
+        <div class="wall" aria-hidden="true">
+          <div class="course offset"><i class="p half"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+          <div class="course"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+          <div class="course offset"><i class="s half"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="f"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r half"></i></div>
+          <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+          <div class="course offset"><i class="s half"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s half"></i></div>
+          <div class="ground"><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i><i class="er"></i></div>
+          <div class="water"></div>
+        </div>
+        <ul class="wrap legend" aria-label="What the blocks of the wall mean">
+          <li><i class="s"></i>Read by a model too</li>
+          <li><i class="r"></i>Read by the built-in checks</li>
+          <li><i class="p"></i>Not checked yet</li>
+          <li><i class="f"></i>Could not be checked</li>
+          <li><i class="e"></i>The packages it stands on</li>
+        </ul>
+      </section>
+
+      <section class="wrap section" aria-labelledby="checks-title">
+        <h2 id="checks-title">What it checks</h2>
+        <p class="section-lead">Linie looks for security problems in what you build and in what you are about to trust. It
+          remembers what it saw, so it can tell you what changed.</p>
+        <ul class="features">
+          <li>
+            <h3>Your projects</h3>
+            <p>Add a folder and Linie watches it. When files change, it checks only those, and shows what the change brought
+              in.</p>
+            <a href="docs/guide/start/what-to-check/">What to check</a>
+          </li>
+          <li>
+            <h3>What they depend on</h3>
+            <p>A bill of health for every npm package a project installs: known malware, install scripts, and what a new
+              version can do that the one before could not.</p>
+            <a href="docs/design/npm/">The npm bill of health</a>
+          </li>
+          <li>
+            <h3>Release files</h3>
+            <p>Look inside a zip, tgz, deb or asar file before you ship it or open it, also when one archive holds
+              another.</p>
+            <a href="docs/design/releases/">Checking a release file</a>
+          </li>
+          <li>
+            <h3>Websites</h3>
+            <p>Risky scripts, missing protection and unexpected changes, and files that should not be public on sites that
+              you prove are yours.</p>
+            <a href="docs/design/websites/">Checking a website</a>
+          </li>
+          <li>
+            <h3>The project as a whole</h3>
+            <p>With a model, Linie describes how a project is built, lists ways to attack it, and looks for proof in the
+              code.</p>
+            <a href="docs/design/ai-pipeline/">The AI pipeline</a>
+          </li>
+          <li>
+            <h3>Tricks aimed at reviewers</h3>
+            <p>Hidden characters, code pushed out of view, text that tells an AI the code is safe, and files that switch
+              other scanners off.</p>
+            <a href="docs/guide/results/built-in-checks/">The built-in checks</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="tour" aria-label="A look at the app">
+        <div class="wrap tour-row">
+          <div class="tour-text">
+            <p class="kicker">Changes</p>
+            <h2>It remembers what it saw.</h2>
+            <p>Every check is a snapshot. When a file changes, Linie checks that file again and shows what the change
+              brought in. In this example, Linie detected that the new version of a metrics script in the project would
+              run hidden code that sends environment variables to a Discord webhook.</p>
+          </div>
+          <figure class="shot">
+            <picture>
+              <source srcset="assets/screenshots/changes-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="assets/screenshots/changes-light.webp" width="2560" height="1600" loading="lazy"
+                alt="The Changes tab of harbor-api: six new findings since the last snapshot, two of them high, in src/routes/files.js and vendor/metrics.min.js, and the three files that changed.">
+            </picture>
+          </figure>
+        </div>
+
+        <div class="wrap tour-row flip">
+          <div class="tour-text">
+            <p class="kicker">Dependencies</p>
+            <h2>And what your project stands on.</h2>
+            <p>Linie looks up each package in <a href="https://osv.dev">OSV</a>, a free public database of known
+              vulnerabilities and malicious packages. Then it downloads each package from npm, checks its hash, and reads
+              its files on your computer. A version less than 45 days old is compared with the one before it. The check
+              sends only package names and versions. Your code stays on your computer.</p>
+            <a href="docs/design/npm/">How the bill of health works</a>
+          </div>
+          <figure class="shot">
+            <picture>
+              <source srcset="assets/screenshots/dependencies-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="assets/screenshots/dependencies-light.webp" width="2560" height="1600" loading="lazy"
+                alt="The Dependencies tab: 18 packages checked. One is marked Danger: do not use, as known malware that decodes text and runs it as code, published less than a week ago.">
+            </picture>
+          </figure>
+        </div>
+
+        <div class="wrap tour-row">
+          <div class="tour-text">
+            <p class="kicker">Files</p>
+            <h2>Every file accounted for.</h2>
+            <p>Each file was reviewed, skipped with a reason, or failed, and the tree says which. Findings are marked in
+              the code, and each file lists what it makes use of: the network, other programs, the file system. Not
+              reviewed never looks like clean.</p>
+          </div>
+          <figure class="shot">
+            <picture>
+              <source srcset="assets/screenshots/files-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="assets/screenshots/files-light.webp" width="2560" height="1600" loading="lazy"
+                alt="The Files tab: a tree of the project with counts of findings per folder, the code of src/routes/files.js with two lines marked, and facts about the file.">
+            </picture>
+          </figure>
+        </div>
+
+        <div class="wrap tour-row flip">
+          <div class="tour-text">
+            <p class="kicker">Reports</p>
+            <h2>It reports. It never repairs.</h2>
+            <p>As part of our security design, Linie never changes your files. It writes a report for people, and a list
+              of tasks for people or agents to fix the findings. As Markdown, a web page, PDF, Word, JSON or SARIF.</p>
+            <a href="docs/guide/results/reports/">About reports</a>
+          </div>
+          <figure class="shot">
+            <picture>
+              <source srcset="assets/screenshots/report-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="assets/screenshots/report-light.webp" width="2560" height="1600" loading="lazy"
+                alt="The Report tab of harbor-api, with a security scan report that can be saved in several formats.">
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <section class="wrap section" aria-labelledby="depth-title">
+        <h2 id="depth-title">As deep as you need</h2>
+        <p class="section-lead">The built-in checks read every file in seconds to minutes, without a model. Then a model can
+          read files, the most important first. You can stop at any time, and Linie continues where it was.</p>
+        <ol class="depths">
+          <li>
+            <div class="mini wall" aria-hidden="true">
+              <div class="course"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+              <div class="course offset"><i class="r half"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r half"></i></div>
+              <div class="course"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+            </div>
+            <h3>Checks only</h3>
+            <p>Every file, with the built-in checks. Works without a model.</p>
+          </li>
+          <li>
+            <div class="mini wall" aria-hidden="true">
+              <div class="course"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+              <div class="course offset"><i class="r half"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r half"></i></div>
+              <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+            </div>
+            <h3>Core</h3>
+            <p>A model reads the 40 most important files, for a first impression.</p>
+          </li>
+          <li>
+            <div class="mini wall" aria-hidden="true">
+              <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+              <div class="course offset"><i class="s half"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s half"></i></div>
+              <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
+            </div>
+            <h3>Project</h3>
+            <p>Every file in which code can do harm. A large project can take hours.</p>
+          </li>
+          <li>
+            <div class="mini wall" aria-hidden="true">
+              <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
+              <div class="course offset"><i class="s half"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s half"></i></div>
+              <div class="course"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i></div>
+              <div class="ground"><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></div>
+            </div>
+            <h3>Full</h3>
+            <p>The project, then every npm package it depends on. That can take days.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="promises" aria-labelledby="promises-title">
+        <div class="wrap">
+          <h2 id="promises-title">What you can rely on</h2>
+          <p class="section-lead">Linie reads hostile files for a living, so some rules never bend.</p>
+          <ol class="promise-list">
+            <li>
+              <h3>Nothing it checks is ever run.</h3>
+              <p>Linie reads files. It never runs them, never runs a package manager in them, and never obeys settings it
+                finds there. Other scanners will run only inside a sandbox of the operating system.</p>
+            </li>
+            <li>
+              <h3>Your code stays on your computer.</h3>
+              <p>Unless you choose a model that runs elsewhere. Linie asks first, and shows it all the time. Every request
+                it makes is recorded, and you can read the list.</p>
+            </li>
+            <li>
+              <h3>Models get no network and no files.</h3>
+              <p>A model reads what Linie shows it, through Linie's own tools, which can only read.</p>
+            </li>
+            <li>
+              <h3>AI can add findings, never clear them.</h3>
+              <p>A model may find more. It can never remove or play down what the fixed checks found.</p>
+            </li>
+            <li>
+              <h3>Not reviewed never looks like clean.</h3>
+              <p>Every report says what was covered and what was not. Nothing found is not the same as safe, and Linie
+                never says that something is.</p>
+            </li>
+            <li>
+              <h3>It reports, and never repairs.</h3>
+              <p>Your files are left as they were. Linie writes only to its own data folder, and to files you ask for.</p>
+            </li>
+          </ol>
+          <a class="more" href="docs/design/security-model/">Read the security model</a>
+        </div>
+      </section>
+
+      <section class="wrap section status" aria-labelledby="status-title">
+        <div class="status-text">
+          <p class="eyebrow"><span class="tag">Coming soon</span></p>
+          <h2 id="status-title">Early, and honest about it.</h2>
+          <p>Most of Linie is built: folders and snapshots, the built-in checks, the desktop app, review with a model,
+            whole-project analysis, the npm bill of health, release files and websites. Running other scanners and opening
+            installers wait for a sandbox.</p>
+          <p>There are no installers of Linie yet. They wait for signing certificates, because an unsigned installer is the
+            wrong start for a security tool. Until then, you can build Linie from source, and watch the repository for
+            the first release.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/bendyline/linie">Watch on GitHub</a>
+            <a class="button" href="docs/design/roadmap/">See the roadmap</a>
+          </div>
+        </div>
+        <div class="status-code">
+          <p class="code-title">Build it from source. You need Node.js 24 and pnpm.</p>
+          <pre><code>git clone https://github.com/bendyline/linie
+cd linie
+pnpm install
+pnpm app</code></pre>
+          <p class="quiet">Suggestions are welcome as <a href="https://github.com/bendyline/linie/issues">issues</a>,
+            ideally written as a prompt. Pull requests are not accepted.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="docs/">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
   </body>
 </html>

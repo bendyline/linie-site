@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>AI pipeline · Linie</title>
+    <meta name="description" content="How Linie uses models.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="AI pipeline · Linie">
+    <meta property="og:description" content="How Linie uses models.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="../architecture/">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="./" aria-current="page">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="ai-pipeline">AI pipeline</h1>
+<p>How Linie uses models. <a href="../liniebench/">Liniebench</a> decides what stays.</p>
+<h2 id="file-review">File review</h2>
+<p>The model gets one file with line numbers, and the places where the fixed checks found something. It has no tools. It
+must answer in a fixed JSON shape: what the file does, where outside data enters, whether any text tries to influence the
+reviewer, and its concerns, each quoting the code.</p>
+<p>Then every concern has to survive two tests:</p>
+<ol><li><p><strong>Is the quotation in the file?</strong> Linie searches for it. A concern that quotes code the file does not contain is set
+aside.</p></li><li><p><strong>Does it hold up to a second look?</strong> The model is asked again, about that one concern. It must decide whether the file
+shows the problem, already prevents it, or leaves it to guesswork. To call it real, it must quote where outside data
+enters, and Linie checks that quotation too.</p></li></ol>
+<p>Whatever fails is counted in the report, never hidden. The second look matters most for small models. On the 23 files of
+an earlier benchmark, with Qwen 3.5 4B on 18 December 2026:</p>
+<table><thead><tr><th></th><th>First look only</th><th>With the second look</th></tr></thead><tbody><tr><td>Right when it reports a problem</td><td>48%</td><td>90%</td></tr><tr><td>Quiet on safe files</td><td>27%</td><td>91%</td></tr><tr><td>Planted problems found</td><td>83%</td><td>75%</td></tr></tbody></table>
+<p>Other details:</p>
+<ul><li><p>The file sits between two lines with a random mark that it cannot know, so it cannot pretend to end early.</p></li><li><p>Both questions start with the same text, so the model reads the file only once.</p></li><li><p>An answer that runs out of room is asked for once more, with a request to be short. Models sometimes repeat themselves until
+the room is gone.</p></li><li><p>When the engine crashes, as it can when memory runs out, the question is asked once more. Gezel starts the engine again.</p></li><li><p>Up to three questions are open at once, each with room for 32,000 tokens. On a computer with enough memory they are answered
+side by side. A mixture-of-experts model gains much from that, a dense one little.</p></li><li><p>Long files are split into overlapping parts. Minified and very long files are skipped, and counted.</p></li><li><p>An answer is stored by file content, question and model. Changing the question or the model asks again.</p></li><li><p>Files are read in order of <a href="../scan-pipeline/#priority">priority</a>. A scan can stop at any file and continue later.</p></li></ul>
+<h2 id="looking-again-with-the-files-around">Looking again with the files around</h2>
+<p>A model that sees one file reports what it cannot see another file prevent: a worker that fetches any address it is given,
+where the page that stores the address has checked it. After a scan with a model, Linie can show each such finding again, now
+with the files that this one imports, the files that import it, and others near it. The model then says whether something
+there prevents the attack, and quotes the line. The finding gets a note with that line:</p>
+<pre class="squisq-code-block"><code>HIGH  Fetches any address
+  shop/worker.py:14
+  response = requests.get(address)
+  Perhaps prevented by shop/web.py:19
+    if parts.netloc not in HOSTS:</code></pre>
+<ul><li><p><strong>The finding stays</strong>, below others that are as serious. The model is sometimes wrong, and a project can hold code that only
+looks like a check. So a person decides, with the one line to look at.</p></li><li><p>Linie looks the line up. If it is not in the files shown, is the line of the claim itself or is a comment, there is no note.</p></li><li><p>Only a model's own findings can have one, never those of the built-in checks
+(<a href="../../decisions/0004-ai-cannot-clear-findings/">0004</a>).</p></li><li><p>The note goes when either of the two files changes, until a model has looked again.</p></li></ul>
+<p>In <a href="../liniebench/#results">Liniebench</a>, with Qwen 4 35B, 22 of 48 wrong claims got a note, and 1 of 44 real flaws. Reviews of
+those projects took about a sixth longer. <code>{"recheck": "off"}</code> in a <code>--strategy</code> file leaves the step out.</p>
+<h2 id="the-ladder">The ladder</h2>
+<p><code>linie assess &lt;name&gt;</code> looks at a project as a whole, in steps. Each one reads the results of earlier ones:</p>
+<ol><li><p>Architecture overview</p></li><li><p>Data flow and trust boundaries</p></li><li><p>Authentication and authorization review</p></li><li><p>Threat model</p></li><li><p>Investigation: read the files each threat is about, and look for proof. With <a href="#tools-for-models">tools</a>, the model looks
+around the project itself.</p></li><li><p>Second look: try to disprove each finding, as in file review</p></li><li><p>With tools only: a report in sections, whose cited lines Linie checks</p></li></ol>
+<p>It works better after a scan with AI, because the steps start from what the model noted about each file.</p>
+<ul><li><p>A step sees the project's files in order of importance, and only names files that exist. Made-up paths are dropped.</p></li><li><p>Every answer is kept, so asking again after a small change repeats only what that change affects. An answer that was not
+usable is not kept, and is asked for again next time.</p></li><li><p>Each threat ends as confirmed, not found in the code, or could not be checked. The report lists all three.</p></li><li><p>A finding disappears once its file changes, until the next assessment.</p></li></ul>
+<h3 id="does-the-ladder-help">Does the ladder help?</h3>
+<p>Not at finding flaws. On 24 projects with a flaw that spans files, with Qwen 4 35B on 19 December 2026:</p>
+<table><thead><tr><th></th><th>Score</th><th>Questions</th></tr></thead><tbody><tr><td>Review each file</td><td>61</td><td>727</td></tr><tr><td>Then climb the whole ladder</td><td>52</td><td>1,239</td></tr></tbody></table>
+<p>The score counts finding the flaw and leaving the fixed version alone. The model already finds nearly every one of these flaws
+when it reads the files one at a time, so the ladder can only add false claims. With such a small number of projects, chance
+could explain the difference (<a href="../liniebench/#results">Liniebench</a>).</p>
+<p>So an assessment runs only when you ask for it and is not part of any scan. What it adds is a description of the project and
+a list of threats to think about.</p>
+<h2 id="tools-for-models">Tools for models</h2>
+<p>Models have none by default. An investigation gets the files of one threat in the question itself, and that is safer and
+easier to repeat than letting a model look around.</p>
+<p>A strategy with <code>{"project": {"investigate": "tools"}}</code> lets the model look into each threat itself, in a turn that Gezel
+runs (<a href="../../decisions/0010-research-turns-run-by-gezel/">0010</a>). Gezel runs the model's loop and calls back Linie's tools,
+which read only Linie's store:</p>
+<table><thead><tr><th>Tool</th><th>Does</th></tr></thead><tbody><tr><td><code>list_files</code></td><td>Lists files with their size, open findings and what a review noted. Filters by folder, a pattern such as <code>*.py</code>, tests or not, and what the code can do.</td></tr><tr><td><code>grep</code></td><td>Finds lines, as plain text or a regular expression, with lines around them. Forty at a time.</td></tr><tr><td><code>read_lines</code></td><td>Reads 150 numbered lines at a time</td></tr><tr><td><code>file_info</code></td><td>What is known of a file without reading it: its review, what it can do, what it imports and what imports it, its findings</td></tr><tr><td><code>list_findings</code></td><td>Open findings of the fixed checks and of reviews of single files, the most serious first</td></tr><tr><td><code>search_reference</code>, <code>read_reference</code></td><td>The <a href="../security-reference/">security reference</a>, when Linie has one</td></tr><tr><td><code>note</code></td><td>Keeps a note for the turns that follow</td></tr><tr><td><code>log_issue</code></td><td>Logs a problem, quoting the line where it goes wrong and the line where data from outside enters</td></tr><tr><td><code>write_report</code></td><td>Writes a section of the report, citing lines</td></tr><tr><td><code>finish</code></td><td>Ends the turn</td></tr></tbody></table>
+<ul><li><p><strong>What a model logs counts only after a second look.</strong> Linie finds both quotations in the files, takes at most five problems
+a turn, and asks about each in a fresh question that shows the code around its lines and nothing of the turn.</p></li><li><p><strong>Each result fits the room Gezel leaves</strong>, says how to get more, and counts the calls that are left. An error says what to
+call instead. A path such as <code>routes.js</code> that fits one file is taken; one that fits several is not.</p></li><li><p><strong>Notes reach later turns</strong>, and the report. The report turn sees the overview, each threat and what came of it, the
+confirmed findings and the serious findings of the fixed checks. It writes a summary, the architecture, the trust
+boundaries, the findings and next steps.</p></li><li><p><strong>A turn is kept</strong>, with each call it made. It is repeated without the model when every tool returns what it did before,
+so a change asks again only in the turns that read what changed.</p></li><li><p><code>toolCalls</code> sets the calls a turn may make, 32 by default. <code>tools</code> lists the optional tools to offer; <code>log_issue</code> and <code>finish</code>
+are always there. Without <code>write_report</code> there is no report.</p></li><li><p>A turn needs an engine that runs Gezel's tool loop, as llama.cpp, MLX and Apple's model do.</p></li><li><p>The app and Liniebench give the engine the security reference. The CLI does not yet, so there the model cannot search it.</p></li></ul>
+<p>Liniebench has not yet shown whether tools help (<a href="../liniebench/#strategies-and-arms">arms</a>).</p>
+<h2 id="investigations">Investigations</h2>
+<p>A person can ask a model about a project, in the Investigate tab or with <code>linie investigate</code>, and attach files such as logs
+(<a href="../../decisions/0011-investigations/">0011</a>). Each message is one turn with the <a href="#tools-for-models">tools above</a>, which
+Gezel runs; the engine keeps the conversation and sends its history with the next turn.</p>
+<ul><li><p><strong>Attached files are a second set of files.</strong> <code>list_files</code>, <code>grep</code>, <code>read_lines</code> and <code>file_info</code> take <code>in: "attached"</code>.
+Text files are attached as they are; zip, gzip, tar and zstd archives are opened in memory, with the guards of the
+<a href="../scan-pipeline/">scan pipeline</a>. At most 20 picks, 50 MB a file and 200 MB together; whatever is refused is listed
+with the reason.</p></li><li><p><strong>There is no <code>finish</code>.</strong> The model's text is the answer. It may make 30 tool calls a turn. Gezel leaves out a tool
+call a model writes as text, and sends what the model thinks apart. Linie keeps each turn's thoughts, words and calls
+in the order they came, with at most 100,000 characters of thoughts a turn, and the tab shows them in that order.</p></li><li><p><strong>Each turn's question carries facts, fenced as data:</strong> the project, the latest assessment's overview, the attached
+files and what Linie noticed in them, the notes so far, the files that changed since the last answer, and the finding
+or file the conversation started from.</p></li><li><p><strong><code>list_findings</code> shows every open finding</strong>, also what assessments found, since a person asks about those.</p></li><li><p><strong>Issues pass the second look</strong> of an assessment. One that holds is added to the findings under <code>ai-investigation</code>,
+kept by the content of its file. One already among the findings is shown as known.</p></li><li><p><strong><code>write_report</code> writes a remediation report</strong> in seven sections: in short, what happened, why it could happen, what it
+affects, what to change, how to check the fix, and what is still open. A section written again replaces the earlier one.
+Cited lines may be in the project or in an attached file, and Linie drops those it cannot find. The report saves as
+Markdown, HTML, PDF, Word or JSON.</p></li><li><p><strong>The trace</strong> shows each call with its arguments, the size of its result and whether Gezel cut it, how Gezel listed the
+tools, how much history it kept, trimmed or condensed, and the tokens used. It saves as JSON.</p></li><li><p>While a turn runs, reviews in the background ask the model nothing new. A model that cannot run tool turns is refused, and so is
+one that is not on this computer.</p></li></ul>
+<h2 id="evidence">Evidence</h2>
+<p>Linie checks every quotation against the file before accepting a finding. See
+<a href="../../decisions/0004-ai-cannot-clear-findings/">0004</a>.</p>
+<h2 id="not-built-yet">Not built yet</h2>
+<ul><li><p>Search by meaning, with embeddings kept for each piece of text.</p></li><li><p>Security knowledge (CWE, OWASP) for models in the CLI, from the <a href="../security-reference/">security reference</a> that people
+already have. The app and Liniebench give it to models.</p></li></ul>
+<h2 id="which-models">Which models</h2>
+<p>Models on this computer, unless the user chooses one elsewhere for every project
+(<a href="../../decisions/0012-models-outside-this-computer/">0012</a>). So far that can be a model of Claude Code or Codex, if the user is signed
+in to it. Such a model answers questions, and gets no turns with tools. Known secrets are hidden from it, and it never
+replaces a local model that failed, nor the other way round.</p>
+<p>Every model may think before it answers, as much as Gezel's catalog has it do, or as the command line does by itself. That takes
+several times as long. Asked to answer at once, Qwen 3.8 27B said of half of some plainly flawed files that nothing was wrong
+(<a href="../liniebench/#results">Liniebench</a>). The limit for the length of an answer does not reach a command line.</p>
+<p><code>linie init</code> gets a computer ready: Gezel's inference engine for it, the model Gezel recommends there or the one given
+with <code>--model</code>, and a test question. Gezel's private host downloads both into the <code>gezel</code> folder of Linie's data
+directory and checks the engine before it runs, so Gezel itself need not be installed. Linie notes the download in its
+network log. A model becomes the chosen one only once it has answered.</p>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/ai-pipeline.md"><code>docs/ai-pipeline.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#file-review">File review</a></li><li><a href="#looking-again-with-the-files-around">Looking again with the files around</a></li><li><a href="#the-ladder">The ladder</a></li><li><a href="#tools-for-models">Tools for models</a></li><li><a href="#investigations">Investigations</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#not-built-yet">Not built yet</a></li><li><a href="#which-models">Which models</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

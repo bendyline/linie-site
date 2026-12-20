@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>0011 — A person can investigate a project with a model, and attach files · Linie</title>
+    <meta name="description" content="0010 lets a model look into a project with Linie's read-only tools, in turns that Gezel runs.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="0011 — A person can investigate a project with a model, and attach files · Linie">
+    <meta property="og:description" content="0010 lets a model look into a project with Linie's read-only tools, in turns that Gezel runs.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../../design/" data-nav="design">Design</a>
+          <a href="../" data-nav="decisions" aria-current="page">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Decisions">
+<p class="doc-nav-title"><a href="../">Decisions</a></p>
+
+<ul><li><a href="../0001-toolchain-and-architecture/"><span class="doc-number">0001</span> Gezel's toolchain, DocBlocks' architecture</a></li><li><a href="../0002-content-store/"><span class="doc-number">0002</span> The content store is its own package on node:sqlite</a></li><li><a href="../0003-models-get-read-only-tools/"><span class="doc-number">0003</span> Models get only Linie's read-only tools</a></li><li><a href="../0004-ai-cannot-clear-findings/"><span class="doc-number">0004</span> AI cannot clear a deterministic finding</a></li><li><a href="../0005-no-executable-bit/"><span class="doc-number">0005</span> Tree hashes leave out the executable bit</a></li><li><a href="../0006-websites-get-only/"><span class="doc-number">0006</span> Websites: GET only, and hidden files only for the owner</a></li><li><a href="../0007-one-editor-through-squisq/"><span class="doc-number">0007</span> One editor, hosted by squisq, and inline styles for it</a></li><li><a href="../0008-help-and-security-reference-as-catalogs/"><span class="doc-number">0008</span> Help and security reference are catalogs, and the app can hold a newer one</a></li><li><a href="../0009-liniebench/"><span class="doc-number">0009</span> Liniebench: Linie owns the tasks, Gezel runs them</a></li><li><a href="../0010-research-turns-run-by-gezel/"><span class="doc-number">0010</span> Models look into a project in turns that Gezel runs, with Linie's tools</a></li><li><a href="./" aria-current="page"><span class="doc-number">0011</span> A person can investigate a project with a model, and attach files</a></li><li><a href="../0012-models-outside-this-computer/"><span class="doc-number">0012</span> Models outside this computer</a></li><li><a href="../0013-dependencies-belong-to-a-project/"><span class="doc-number">0013</span> What a project depends on belongs to the project</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="0011--a-person-can-investigate-a-project-with-a-model-and-attach-files">0011 — A person can investigate a project with a model, and attach files</h1>
+<p>Status: Proposed (2026-12). Builds on <a href="../0003-models-get-read-only-tools/">0003</a>,
+<a href="../0004-ai-cannot-clear-findings/">0004</a> and <a href="../0010-research-turns-run-by-gezel/">0010</a>.</p>
+<h2 id="context">Context</h2>
+<p><a href="../0010-research-turns-run-by-gezel/">0010</a> lets a model look into a project with Linie's read-only tools, in turns that
+Gezel runs. Only an assessment used them, with no person in the loop.</p>
+<p>People also need to ask their own questions, often with evidence from outside the project: a log of a request that looked
+wrong, the output of another tool. They want the model to connect that evidence to the code, and to write down what to do
+about it. That brings three new things into Linie: a conversation that lasts across turns, files that a person brings in
+from anywhere on the disk, and a page that names such files.</p>
+<h2 id="decision">Decision</h2>
+<ul><li><p><strong>An investigation is a conversation about one project</strong>, in the Investigate tab and with <code>linie investigate</code>. The
+engine keeps it in the store: each turn's question, answer, tool calls and Gezel's transcript, which is the history of the
+next turn. The page sends only the person's words and the ids of what they attached. It never holds a tool handler, the
+history with its tool results, or the content of an attached file.</p></li><li><p><strong>The model gets the tools of 0010, and nothing more.</strong> Attached files are a second set of files for the same tools:
+<code>list_files</code>, <code>grep</code>, <code>read_lines</code> and <code>file_info</code> take <code>in: "attached"</code>. No tool takes a path on disk. In a conversation,
+<code>list_findings</code> also shows what earlier assessments found, since a person asks about them.</p></li><li><p><strong>A person attaches a file in a system dialog, or by dropping it on the page.</strong> A drop names files, which the page could
+never do before. The preload reads where they are with Electron's <code>webUtils.getPathForFile</code> and sends the paths to the
+main process, which names each one in a system dialog. Only if the person agrees does the engine read them, after it
+checks each path again. A page that was taken over can name a file, but cannot attach it.</p></li><li><p><strong>An attached file is hostile input</strong>, like a scanned file. It is copied into the content store, compressed, and the
+original is never read again. It is text, or an archive that Linie opens in memory with the guards of the scan pipeline.
+Everything else is refused, with the reason (rule 7). Each attached file runs through the checks for secrets and for text
+aimed at an AI reviewer, so the page can warn about it.</p></li><li><p><strong>A problem the model logs becomes a finding only after the second look of 0010</strong>, which sees the code around its lines
+and nothing of the conversation, so a log cannot argue a finding into the project. Such a finding is kept by the content
+of its file, under the analyzer <code>ai-investigation</code>. It stays when the conversation is deleted, and a person dismisses it
+as any other. A conversation can add findings and never remove or lower one (<a href="../0004-ai-cannot-clear-findings/">0004</a>).</p></li><li><p><strong>A remediation report</strong> has seven sections that the model writes with <code>write_report</code>, each citing lines that Linie finds
+in the project or in an attached file. Linie adds who wrote it, when, from which snapshot, the attachments with their
+SHA-256, and that cited lines were checked and conclusions were not. Secrets in cited lines are hidden. It is saved only
+where the person chooses.</p></li><li><p><strong>Reviews yield to a conversation.</strong> While a turn of one runs, a background review asks the model nothing new.</p></li><li><p>A model that cannot run tool turns is refused before the turn.</p></li></ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<ul><li><p><strong>Put attachments in the question.</strong> A turn's messages are text, and a log is often larger than the window. The tools page
+through it, and keep it fenced as data.</p></li><li><p><strong>Let the page read dropped files and send their content.</strong> The page would have to be trusted with what it sends, and a
+page that was taken over could send anything as if it were a log. Paths through the preload, and a system dialog, keep
+the decision with the person.</p></li><li><p><strong>Run the turns in the page with app-kit's chat as it was.</strong> Its tool handlers would run in the page, which must not read
+the store or the disk. Gezel's app kit gained a <code>ChatRunner</code> instead (Gezel decision 0044): the page shows a turn that
+runs elsewhere.</p></li><li><p><strong>Keep findings from a conversation apart from the others.</strong> They would be easy to miss. They pass the same second look as
+any other finding a model reports, and say where they came from.</p></li></ul>
+<h2 id="consequences">Consequences</h2>
+<ul><li><p>A hijacked model, or a log written to mislead, can steer a conversation and its report. It cannot read outside the
+snapshot and the attachments, reach the network, change a finding, or add one that the code does not show. The report says
+who wrote it and what was checked.</p></li><li><p>Attached files take room in the content store until their conversation is deleted, or their project is removed.</p></li><li><p>The tab needs Gezel's app kit with the chat runner (G-16 in the <a href="../../design/gezel-workstream/">Gezel workstream</a>). Until it is
+released, Linie builds with <code>pnpm link:gezel app-kit</code>.</p></li><li><p><code>linie investigate</code> has no security reference yet, so the model cannot search it there.</p></li></ul>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/decisions/0011-investigations.md"><code>docs/decisions/0011-investigations.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#context">Context</a></li><li><a href="#decision">Decision</a></li><li><a href="#alternatives-considered">Alternatives considered</a></li><li><a href="#consequences">Consequences</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

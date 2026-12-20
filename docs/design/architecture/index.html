@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="color-scheme" content="light dark">
+    <title>Architecture · Linie</title>
+    <meta name="description" content="scripts/check-boundaries.mjs checks these rules in pnpm lint.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Linie">
+    <meta property="og:title" content="Architecture · Linie">
+    <meta property="og:description" content="scripts/check-boundaries.mjs checks these rules in pnpm lint.">
+    <link rel="icon" href="../../../assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../../assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../../assets/site.css">
+  </head>
+  <!--
+    The frame of every page in docs/, which `pnpm site:docs` in the Linie repository writes.
+    Links here are relative to this folder; squisq rewrites them for each page. The header and
+    footer are the same as on the home page: change both together.
+  -->
+  <body class="docs">
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <a class="brand" href="../../../" aria-label="Linie home">
+          <svg class="wordmark" viewBox="0 0 122 40" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+          </svg>
+        </a>
+        <nav class="bar-nav" aria-label="Site">
+          <a href="../../guide/" data-nav="guide">Guide</a>
+          <a href="../" data-nav="design" aria-current="page">Design</a>
+          <a href="../../decisions/" data-nav="decisions">Decisions</a>
+          <a href="https://github.com/bendyline/linie">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- squisq:content -->
+<div class="doc">
+<nav class="doc-nav" aria-label="Design">
+<p class="doc-nav-title"><a href="../">Design</a></p>
+<h2>Overview</h2>
+<ul><li><a href="../roadmap/">Roadmap</a></li><li><a href="../security-model/">Security model</a></li><li><a href="./" aria-current="page">Architecture</a></li></ul>
+<h2>How Linie checks</h2>
+<ul><li><a href="../scan-pipeline/">Scan pipeline</a></li><li><a href="../ai-pipeline/">AI pipeline</a></li><li><a href="../npm/">The npm bill of health</a></li><li><a href="../releases/">Checking a release file</a></li><li><a href="../websites/">Checking a website</a></li><li><a href="../security-reference/">The security reference</a></li></ul>
+<h2>How Linie is built</h2>
+<ul><li><a href="../content-store/">Content store</a></li><li><a href="../style-guide/">Style guide</a></li><li><a href="../liniebench/">Liniebench</a></li><li><a href="../gezel-workstream/">Gezel workstream</a></li></ul>
+</nav>
+<article class="doc-article prose">
+<h1 id="architecture">Architecture</h1>
+<h2 id="packages">Packages</h2>
+<table><thead><tr><th>Directory</th><th>Package</th><th>Role</th><th>May depend on</th></tr></thead><tbody><tr><td><code>core</code></td><td><code>@bendyline/linie</code></td><td>Schemas, types, host contract. Runs in browsers.</td><td>zod</td></tr><tr><td><code>store</code></td><td><code>@bendyline/linie-store</code></td><td><a href="../content-store/">Content store</a></td><td>core</td></tr><tr><td><code>engine</code></td><td><code>@bendyline/linie-engine</code></td><td>Ingestion, <a href="../scan-pipeline/">scanning</a>, <a href="../ai-pipeline/">AI</a>, reports. Subpaths <code>/analyzers</code>, <code>/ai</code>, <code>/catalog</code>, <code>/report</code>.</td><td>core, store, Gezel, squisq</td></tr><tr><td><code>cli</code></td><td><code>@bendyline/linie-cli</code></td><td>The <code>linie</code> command</td><td>core, engine</td></tr><tr><td><code>react</code></td><td><code>@bendyline/linie-react</code></td><td>Screens and components</td><td>core, Gezel app kit, squisq viewer</td></tr><tr><td><code>desktop</code></td><td><code>linie-desktop</code></td><td>Electron app, and the <a href="../../decisions/0008-help-and-security-reference-as-catalogs/">help</a></td><td>everything except cli</td></tr><tr><td><code>bench</code></td><td><code>@bendyline/linie-bench</code></td><td>Security review benchmark</td><td>core, engine</td></tr></tbody></table>
+<p><code>scripts/check-boundaries.mjs</code> checks these rules in <code>pnpm lint</code>. Type settings back them up: <code>core</code> and <code>react</code>
+compile without Node types, so using a Node API there is an error.</p>
+<h2 id="processes">Processes</h2>
+<pre class="squisq-code-block"><code class="language-text">linie CLI ──────────────────────┐
+                                ├─► engine ─► store ─► ~/.linie
+Electron main ─► engine host ───┘      │
+      ▲          (utility process)     ├─► sandboxed scanners
+      │ typed IPC                      └─► private Gezel host ─► local models
+   renderer (sandboxed)</code></pre>
+<ul><li><p><strong>There is no daemon and no HTTP API.</strong> The engine is a library. The CLI runs it in-process; the desktop app
+runs it in a utility process, so a long scan never blocks a window.</p></li><li><p><strong>Both use the same store on disk.</strong> SQLite's write-ahead log and a claim on each corpus keep them from colliding.</p></li><li><p><strong>Other programs have three ways in:</strong> the engine's TypeScript API, the CLI with <code>--json</code>, and a read-only MCP
+server over standard input and output.</p></li></ul>
+<p>The sandboxed scanners wait for Gezel's sandbox. The rest exists.</p>
+<h2 id="gezel">Gezel</h2>
+<ul><li><p>The engine talks to AI through one interface, <code>AiPort</code>: questions with an answer in a JSON schema, and the list of models. The Gezel adapter implements it. Tests use a fake.</p></li><li><p>Linie starts its own inference-only Gezel host, with its state in Linie's own data folder. That mode offers
+models on this computer, and the Claude Code and Codex command lines as models that answer with text. It can read, but not
+change, models the user already has in Gezel.</p></li><li><p>The host runs inside the engine's process, so the CLI and the desktop app use models the same way, and the inference
+code stays out of Electron's main process.</p></li><li><p>The title bar shows what the models do and the memory they hold, with the app kit's engine pill. It asks every few
+seconds, so asking starts neither the host nor an engine process that stopped. While no model is in memory, it shows what
+other programs use, which Gezel measures at most once a minute. Gezel also decides which memory counts: a graphics
+card's own, or what processor and graphics share. Until someone chooses a model, nothing is asked or measured.</p></li><li><p>The Investigate tab uses the app kit's chat with a runner of Linie's: the engine runs each turn and its tools, keeps the
+conversation, and sends what happens as events. The page only sends words and shows them (<a href="../../decisions/0011-investigations/">0011</a>).</p></li><li><p>The list of models and the dialog that adds more are the app kit's, in its advanced mode. They draw a <code>ModelLibrary</code>,
+which the engine makes from the private host's models. One IPC channel, <code>model:manage</code>, carries it: main checks each
+request, and the page parses each answer with the kit.</p></li><li><p>The dialog says who made each model and links to its license on Hugging Face. Main opens a link in the browser only
+when it leads to <code>https://huggingface.co/</code>. The window itself still loads nothing from the network.</p></li><li><p>The library owns its downloads, so they go on without the window. The first model that is added becomes the chosen one,
+unless it is not on this computer.</p></li><li><p><code>AiModel.elsewhere</code> says who gets what such a model reads. The main process asks the user before one is chosen, and only its
+own call to the engine can record that. The engine hides secrets and writes the network log, so the CLI does the same.</p></li></ul>
+<h2 id="reports">Reports</h2>
+<p>The engine builds a report as a squisq document tree, never by joining strings, so text from a scanned file can only
+end up as text or code. Squisq then exports Markdown, HTML without scripts, PDF and DOCX. Findings are also available
+as JSON and SARIF 2.1.0.</p>
+<p>Report types: a summary, which includes changes and the assessment, and a hand-off with one self-contained task for each
+finding.</p>
+<p>The viewer shows raw HTML as text and turns no link into something to click. Two squisq gaps still matter elsewhere; see
+<a href="../gezel-workstream/#related-work">Related work</a>.</p>
+<h2 id="desktop-window">Desktop window</h2>
+<ul><li><p>The page loads from <code>app://linie</code>, in development as well as in releases. There is no development server.</p></li><li><p>The page draws the title bar. The window buttons on it are the system's own.</p></li><li><p>Its content policy allows Linie's own scripts, styles, images and fonts, and nothing else. Inline styles are allowed, because
+the <a href="../../decisions/0007-one-editor-through-squisq/">file viewer</a> needs them. They cannot load anything.</p></li><li><p>The session blocks every request that is not local and denies every browser permission.</p></li><li><p>One object, <code>window.linieHost</code>, reaches the main process. Each call is checked for sender, origin and arguments.</p></li><li><p>The page never learns where a file is. A file dropped on it goes to the preload, which reads its path and passes it to the
+main process; that names the file in a system dialog and attaches it only if the user agrees.</p></li><li><p><code>packages/desktop/e2e</code> tests all of this against a local server that must receive no requests.</p></li></ul>
+<h2 id="data-on-disk">Data on disk</h2>
+<p>Everything is under <code>~/.linie</code>, or <code>$LINIE_HOME</code> if it is set:</p>
+<table><thead><tr><th>Path</th><th>Holds</th></tr></thead><tbody><tr><td><code>store/store.db</code></td><td>Snapshots, results, findings and your decisions about them, and conversations about projects</td></tr><tr><td><code>store/contents.db</code></td><td>Content of packages, websites, release files and files attached to conversations, compressed</td></tr><tr><td><code>egress.log</code></td><td>Every network request the app made</td></tr><tr><td><code>site-key</code></td><td>Makes the <a href="../websites/#files-that-should-not-be-public">proof</a> that a website is yours</td></tr><tr><td><code>catalogs/security/</code></td><td>A <a href="../security-reference/">security reference</a> that is newer than the one in the app</td></tr><tr><td><code>settings.json</code></td><td>The chosen model, and when it may work</td></tr><tr><td><code>gezel/</code></td><td>Gezel's private host: engines and downloaded models</td></tr></tbody></table>
+<p class="doc-source">From <a href="https://github.com/bendyline/linie/blob/main/docs/architecture.md"><code>docs/architecture.md</code></a> in the Linie repository. <a href="https://github.com/bendyline/linie/issues">Suggest a change</a></p>
+</article>
+<aside class="doc-toc" aria-label="On this page">
+<p>On this page</p>
+<ul><li><a href="#packages">Packages</a></li><li><a href="#processes">Processes</a></li><li><a href="#gezel">Gezel</a></li><li><a href="#reports">Reports</a></li><li><a href="#desktop-window">Desktop window</a></li><li><a href="#data-on-disk">Data on disk</a></li></ul>
+</aside>
+</div>
+<!-- /squisq:content -->
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-mark">
+          <svg class="wordmark" viewBox="0 0 122 49" aria-hidden="true">
+            <path d="M0 6H10V30H21V40H0Z" />
+            <path d="M24 6H30V12H36V6H42V40H24Z" />
+            <path d="M46 0H76V40H64V12H58V40H46Z" />
+            <path d="M80 6H86V12H92V6H98V40H80Z" />
+            <path d="M101 6H122V14H111V19H119V27H111V32H122V40H101Z" />
+            <path class="water" d="M0 44H122V49H0Z" />
+          </svg>
+          <p>A line of defense for your code.</p>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <a href="../../">Documentation</a>
+          <a href="https://github.com/bendyline/linie">Source on GitHub</a>
+          <a href="https://github.com/bendyline/linie/issues">Suggest a change</a>
+          <a href="https://github.com/bendyline/linie/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="foot-note">Free and open source under the MIT license, by Bendyline. This site loads nothing from
+          other servers and sets no cookies.</p>
+      </div>
+    </footer>
+  </body>
+</html>
